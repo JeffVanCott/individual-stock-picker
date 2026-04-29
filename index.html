@@ -1,0 +1,2316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>S&P 500 Stock Match Walkthrough</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --paper: rgba(255, 252, 247, 0.92);
+      --panel: #fffaf2;
+      --ink: #1f2a2a;
+      --muted: #60706d;
+      --line: rgba(34, 44, 44, 0.12);
+      --accent: #0b7a75;
+      --accent-2: #c97b32;
+      --good: #1f8f59;
+      --warn: #c06622;
+      --bad: #b13b34;
+      --shadow: 0 18px 50px rgba(43, 34, 20, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at top left, rgba(11, 122, 117, 0.16), transparent 30%),
+        radial-gradient(circle at top right, rgba(201, 123, 50, 0.18), transparent 34%),
+        linear-gradient(180deg, #f9f4ea 0%, #f0eadf 100%);
+    }
+
+    .page {
+      width: min(1240px, calc(100% - 32px));
+      margin: 24px auto 60px;
+    }
+
+    .hero,
+    .card {
+      background: var(--paper);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero {
+      padding: 28px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(11, 122, 117, 0.1);
+      color: var(--accent);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-weight: 600;
+      line-height: 1.05;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      max-width: 12ch;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .hero-grid,
+    .summary-grid,
+    .filters-grid,
+    .review-grid,
+    .stock-layout {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.45fr 1fr;
+      align-items: start;
+    }
+
+    .summary-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .metric {
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 1.75rem;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .step-pill,
+    .tag,
+    .mini-tag {
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-pill {
+      padding: 10px 14px;
+      background: rgba(31, 42, 42, 0.05);
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+
+    .main {
+      margin-top: 18px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      padding: 22px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header p {
+      max-width: 62ch;
+    }
+
+    .filters-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .field,
+    .persona-option,
+    .import-box,
+    .commentary-box,
+    .shortlist-item {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .field {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(31, 42, 42, 0.14);
+      font: inherit;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 132px;
+      resize: vertical;
+    }
+
+    .range-row,
+    .toolbar,
+    .score-line,
+    .sector-row,
+    .shortlist-head,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .range-row output {
+      margin-left: auto;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .persona-option {
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .persona-option.active {
+      transform: translateY(-2px);
+      border-color: rgba(11, 122, 117, 0.35);
+      background: rgba(11, 122, 117, 0.08);
+    }
+
+    .persona-option h3 {
+      font-size: 1.12rem;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      padding: 8px 12px;
+      background: rgba(11, 122, 117, 0.08);
+      color: var(--accent);
+      font-size: 0.9rem;
+    }
+
+    .mini-tag {
+      padding: 5px 9px;
+      background: rgba(31, 42, 42, 0.06);
+      color: var(--ink);
+      font-size: 0.8rem;
+    }
+
+    button {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, background 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .secondary-btn {
+      background: rgba(31, 42, 42, 0.08);
+      color: var(--ink);
+    }
+
+    .ghost-btn {
+      background: transparent;
+      border: 1px solid rgba(31, 42, 42, 0.12);
+      color: var(--ink);
+    }
+
+    .stock-layout {
+      grid-template-columns: 1.55fr 0.9fr;
+      align-items: start;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th,
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(31, 42, 42, 0.08);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.94rem;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f7f2ea;
+      z-index: 1;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .table-filter-row th {
+      top: 43px;
+      padding: 8px 10px;
+      background: #fbf7f0;
+    }
+
+    .table-filter-row input,
+    .table-filter-row select {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      min-width: 82px;
+    }
+
+    .table-filter-row .tiny-btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+    }
+
+    .sort-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      text-align: left;
+    }
+
+    .sort-indicator {
+      font-size: 0.82rem;
+      opacity: 0.7;
+    }
+
+    tr:hover td {
+      background: rgba(11, 122, 117, 0.04);
+    }
+
+    .company-cell strong {
+      display: block;
+      font-size: 0.98rem;
+      margin-bottom: 5px;
+    }
+
+    .company-cell span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .score {
+      font-weight: 700;
+    }
+
+    .score.good {
+      color: var(--good);
+    }
+
+    .score.warn {
+      color: var(--warn);
+    }
+
+    .score.bad {
+      color: var(--bad);
+    }
+
+    .shortlist-panel {
+      display: grid;
+      gap: 12px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .shortlist-item {
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .shortlist-head strong {
+      font-size: 1rem;
+    }
+
+    .commentary-box,
+    .import-box {
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .info-note {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(11, 122, 117, 0.16);
+      background: rgba(11, 122, 117, 0.07);
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .commentary-box ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .empty {
+      padding: 18px;
+      border-radius: 18px;
+      border: 1px dashed rgba(31, 42, 42, 0.18);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      .hero-grid,
+      .stock-layout,
+      .review-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-grid,
+      .persona-grid,
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .shortlist-panel {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page {
+        width: min(100% - 18px, 1240px);
+        margin-top: 10px;
+      }
+
+      .hero,
+      .card {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .filters-grid,
+      .persona-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <span class="eyebrow">Single-file stock walkthrough</span>
+      <div class="hero-grid">
+        <div>
+          <h1>Find S&amp;P 500 stocks that actually fit your style.</h1>
+          <p>
+            This walkthrough helps a beginner move from the full S&amp;P 500 universe to a smaller,
+            more personal shortlist. You can filter by valuation, growth, analyst sentiment,
+            dividend yield, and price target upside, then ask the tool to explain how your picks
+            work together and where they may overlap too much.
+          </p>
+        </div>
+        <div class="steps">
+          <span class="step-pill">1. Pick your investing style</span>
+          <span class="step-pill">2. Filter the full universe</span>
+          <span class="step-pill">3. Build a shortlist</span>
+          <span class="step-pill">4. Review fit and concentration</span>
+        </div>
+      </div>
+      <div class="summary-grid">
+        <div class="metric">
+          <strong id="metricUniverse">503</strong>
+          <p>Built-in S&amp;P 500 constituents</p>
+        </div>
+        <div class="metric">
+          <strong id="metricFiltered">0</strong>
+          <p>Stocks matching your filters</p>
+        </div>
+        <div class="metric">
+          <strong id="metricSelected">0</strong>
+          <p>Stocks on your shortlist</p>
+        </div>
+        <div class="metric">
+          <strong id="metricSectors">0</strong>
+          <p>Sectors represented in shortlist</p>
+        </div>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Step 1: Start with a style</h2>
+            <p>
+              Pick the style that feels closest to you. The sliders below will move automatically,
+              and you can still adjust everything by hand after that.
+            </p>
+          </div>
+          <div class="tag">Simple presets for beginners</div>
+        </div>
+        <div class="persona-grid" id="personaGrid"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Step 2: Filter the full S&amp;P 500</h2>
+            <p>
+              Use these filters to narrow the list. The app includes starter estimates for
+              valuation and analyst-style fields so the workflow works offline. You can replace
+              them with your own research data in Step 4.
+            </p>
+          </div>
+          <div class="toolbar">
+            <button class="secondary-btn" id="showAllBtn">Reset filters</button>
+          </div>
+        </div>
+        <div class="filters-grid">
+          <div class="field">
+            <label for="searchInput">Search by ticker, company, sector, or industry</label>
+            <input id="searchInput" type="text" placeholder="Try NVDA, health care, banks...">
+          </div>
+          <div class="field">
+            <label for="sectorSelect">Focus on one sector</label>
+            <select id="sectorSelect"></select>
+          </div>
+          <div class="field">
+            <label for="sortSelect">Sort the filtered list</label>
+            <select id="sortSelect">
+              <option value="fit">Best fit score first</option>
+              <option value="upside">Highest price target upside</option>
+              <option value="analyst">Best analyst sentiment</option>
+              <option value="peg">Lowest PEG</option>
+              <option value="yield">Highest dividend yield</option>
+              <option value="name">Company name A-Z</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maxRowsInput">Rows to show</label>
+            <select id="maxRowsInput">
+              <option value="20">20 rows</option>
+              <option value="40" selected>40 rows</option>
+              <option value="75">75 rows</option>
+              <option value="120">120 rows</option>
+              <option value="503">Show all</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="maxPeRange">Maximum P/E ratio</label>
+              <output id="maxPeOut"></output>
+            </div>
+            <input id="maxPeRange" type="range" min="10" max="60" step="1" value="35">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="maxPegRange">Maximum PEG ratio</label>
+              <output id="maxPegOut"></output>
+            </div>
+            <input id="maxPegRange" type="range" min="0.5" max="4" step="0.1" value="2.2">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="minUpsideRange">Minimum price target upside</label>
+              <output id="minUpsideOut"></output>
+            </div>
+            <input id="minUpsideRange" type="range" min="-20" max="35" step="1" value="5">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="minYieldRange">Minimum dividend yield</label>
+              <output id="minYieldOut"></output>
+            </div>
+            <input id="minYieldRange" type="range" min="0" max="6" step="0.1" value="0.5">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="maxAnalystRange">Best allowed analyst score</label>
+              <output id="maxAnalystOut"></output>
+            </div>
+            <input id="maxAnalystRange" type="range" min="1" max="5" step="0.1" value="2.6">
+            <p class="info-note">
+              Analyst score is a simple rating scale often based on Wall Street opinions.
+              Lower numbers are more positive. In this app, <strong>1.0</strong> means very bullish,
+              around <strong>3.0</strong> is more neutral, and closer to <strong>5.0</strong> is more negative.
+            </p>
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="minQualityRange">Minimum quality score</label>
+              <output id="minQualityOut"></output>
+            </div>
+            <input id="minQualityRange" type="range" min="40" max="95" step="1" value="55">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="maxVolatilityRange">Maximum volatility score</label>
+              <output id="maxVolatilityOut"></output>
+            </div>
+            <input id="maxVolatilityRange" type="range" min="20" max="95" step="1" value="72">
+          </div>
+          <div class="field">
+            <div class="range-row">
+              <label for="sectorBalanceRange">Sector concentration warning level</label>
+              <output id="sectorBalanceOut"></output>
+            </div>
+            <input id="sectorBalanceRange" type="range" min="20" max="70" step="5" value="40">
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Step 3: Explore and shortlist</h2>
+            <p>
+              Browse the filtered list, then add names to your shortlist. The fit score blends your
+              current preferences, so it changes as you change the filters. You can also filter each
+              table column directly below the headers.
+            </p>
+            <p class="info-note">
+              What the <strong>Analyst</strong> column means: it is a simplified recommendation score.
+              Lower is better. A score near <strong>1</strong> suggests analysts lean strongly positive,
+              around <strong>2</strong> usually means broadly favorable, around <strong>3</strong> is more mixed,
+              and higher numbers suggest weaker confidence.
+            </p>
+          </div>
+          <div class="tag" id="resultsTag">0 matches</div>
+        </div>
+        <div class="stock-layout">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><button class="sort-btn" data-sort-column="stock" type="button">Stock <span class="sort-indicator" id="sortIndicator-stock">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="sector" type="button">Sector <span class="sort-indicator" id="sortIndicator-sector">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="pe" type="button">P/E <span class="sort-indicator" id="sortIndicator-pe">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="peg" type="button">PEG <span class="sort-indicator" id="sortIndicator-peg">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="analyst" type="button">Analyst <span class="sort-indicator" id="sortIndicator-analyst">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="upside" type="button">Upside <span class="sort-indicator" id="sortIndicator-upside">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="yield" type="button">Yield <span class="sort-indicator" id="sortIndicator-yield">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="quality" type="button">Quality <span class="sort-indicator" id="sortIndicator-quality">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="volatility" type="button">Volatility <span class="sort-indicator" id="sortIndicator-volatility">-</span></button></th>
+                  <th><button class="sort-btn" data-sort-column="fit" type="button">Fit <span class="sort-indicator" id="sortIndicator-fit">-</span></button></th>
+                  <th>Action</th>
+                </tr>
+                <tr class="table-filter-row">
+                  <th><input id="stockColumnFilter" type="text" placeholder="Search"></th>
+                  <th><select id="sectorColumnFilter"></select></th>
+                  <th><input id="peColumnFilter" type="number" step="0.1" placeholder="Max"></th>
+                  <th><input id="pegColumnFilter" type="number" step="0.01" placeholder="Max"></th>
+                  <th><input id="analystColumnFilter" type="number" step="0.1" placeholder="Max"></th>
+                  <th><input id="upsideColumnFilter" type="number" step="0.1" placeholder="Min"></th>
+                  <th><input id="yieldColumnFilter" type="number" step="0.1" placeholder="Min"></th>
+                  <th><input id="qualityColumnFilter" type="number" step="1" placeholder="Min"></th>
+                  <th><input id="volatilityColumnFilter" type="number" step="1" placeholder="Max"></th>
+                  <th><input id="fitColumnFilter" type="number" step="1" placeholder="Min"></th>
+                  <th><button class="ghost-btn tiny-btn" id="clearColumnFiltersBtn" type="button">Clear</button></th>
+                </tr>
+              </thead>
+              <tbody id="stocksBody"></tbody>
+            </table>
+          </div>
+          <aside class="shortlist-panel">
+            <div class="commentary-box">
+              <h3>Your shortlist</h3>
+              <p>
+                Keep this list small on purpose. A tighter list makes it easier to compare stocks
+                clearly.
+              </p>
+              <div id="shortlistContainer" class="empty">
+                No stocks selected yet. Add a few names from the table to start comparing.
+              </div>
+            </div>
+            <div class="commentary-box">
+              <h3>Quick blend view</h3>
+              <div id="blendSummary" class="empty">
+                Your diversification summary will appear here after you add a few stocks.
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Step 4: Review the story behind your picks</h2>
+            <p>
+              This section explains how the names complement each other, and it also critiques the
+              shortlist if it leans too heavily into one sector, one style, or nearly identical
+              business exposure.
+            </p>
+          </div>
+          <div class="tag">Friendly portfolio coaching</div>
+        </div>
+        <div class="review-grid">
+          <div class="commentary-box">
+            <h3>What looks strong</h3>
+            <div id="positiveCommentary" class="empty">
+              Add at least two stocks to see how your choices may complement each other.
+            </div>
+          </div>
+          <div class="commentary-box">
+            <h3>What to question</h3>
+            <div id="criticalCommentary" class="empty">
+              Concentration warnings and overlap checks will appear here.
+            </div>
+          </div>
+        </div>
+        <div class="import-box" style="margin-top: 16px;">
+          <h3>Optional: load live market data</h3>
+          <p>
+            This app can pull live metrics from Financial Modeling Prep when you add your own API key.
+            To stay friendly to rate limits, refresh a smaller set of tickers at a time.
+          </p>
+          <div class="filters-grid">
+            <div class="field">
+              <label for="providerSelect">Data provider</label>
+              <select id="providerSelect">
+                <option value="fmp">Financial Modeling Prep</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="apiKeyInput">API key</label>
+              <input id="apiKeyInput" type="password" placeholder="Paste your API key">
+            </div>
+            <div class="field">
+              <label for="liveScopeSelect">What to refresh</label>
+              <select id="liveScopeSelect">
+                <option value="selected">Shortlist only</option>
+                <option value="visible">Visible table rows</option>
+                <option value="manual">Manual ticker list</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="liveLimitInput">Ticker limit per refresh</label>
+              <select id="liveLimitInput">
+                <option value="5">5 tickers</option>
+                <option value="8" selected>8 tickers</option>
+                <option value="12">12 tickers</option>
+                <option value="20">20 tickers</option>
+              </select>
+            </div>
+          </div>
+          <textarea id="manualTickersInput" placeholder="Optional manual list, like: MSFT, NVDA, JPM"></textarea>
+          <div class="actions">
+            <button class="primary-btn" id="loadLiveDataBtn">Load live API data</button>
+            <button class="ghost-btn" id="clearLiveDataBtn">Clear live API data</button>
+          </div>
+          <p class="footer-note" id="liveDataStatus">
+            Live data is not loaded yet. The table is still using the built-in starter dataset.
+          </p>
+          <p class="info-note">
+            Live mapping uses FMP quote data for price, ratios-ttm for valuation fields, grades-consensus
+            for analyst sentiment, price-target-consensus for target price, and ratings-snapshot as a simple
+            quality input. If a field is missing, the app keeps the fallback value already on the page.
+          </p>
+        </div>
+        <div class="import-box" style="margin-top: 16px;">
+          <h3>Optional: paste your own research data</h3>
+          <p>
+            If you want real numbers instead of the starter estimates, paste CSV rows with these
+            columns: <code>ticker,price,pe,peg,analyst,targetPrice,dividendYield,quality,volatility</code>.
+          </p>
+          <textarea id="csvInput" placeholder="ticker,price,pe,peg,analyst,targetPrice,dividendYield,quality,volatility&#10;MSFT,415,34,2.1,1.8,455,0.7,88,41"></textarea>
+          <div class="actions">
+            <button class="primary-btn" id="applyCsvBtn">Apply pasted data</button>
+            <button class="ghost-btn" id="clearCsvBtn">Clear pasted data</button>
+          </div>
+          <p class="footer-note" id="csvStatus">
+            No custom research loaded yet. Right now the app is using built-in starter estimates.
+          </p>
+        </div>
+        <p class="footer-note">
+          Friendly reminder: this is a research helper, not personal investment advice. Use it to
+          organize your thinking, then confirm the real numbers before investing.
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const personaPresets = [
+      {
+        id: "balanced",
+        title: "Balanced builder",
+        text: "A mix of growth and stability. Good if you want upside without only chasing hot names.",
+        settings: { maxPe: 35, maxPeg: 2.2, minUpside: 5, minYield: 0.5, maxAnalyst: 2.6, minQuality: 55, maxVolatility: 72 }
+      },
+      {
+        id: "value",
+        title: "Value hunter",
+        text: "Lower valuation first. You care more about paying a sensible price than owning the fastest grower.",
+        settings: { maxPe: 22, maxPeg: 1.8, minUpside: 8, minYield: 0.8, maxAnalyst: 2.8, minQuality: 58, maxVolatility: 65 }
+      },
+      {
+        id: "growth",
+        title: "Growth seeker",
+        text: "You can tolerate richer valuations if earnings growth and upside look attractive.",
+        settings: { maxPe: 48, maxPeg: 2.6, minUpside: 10, minYield: 0, maxAnalyst: 2.5, minQuality: 60, maxVolatility: 82 }
+      },
+      {
+        id: "income",
+        title: "Income and steady",
+        text: "Dividend yield and lower swings matter more than chasing the biggest upside target.",
+        settings: { maxPe: 28, maxPeg: 2.4, minUpside: 2, minYield: 2, maxAnalyst: 3, minQuality: 60, maxVolatility: 55 }
+      }
+    ];
+
+    const baseUniverseRaw = `
+MMM|3M|Industrials|Industrial Conglomerates
+AOS|A. O. Smith|Industrials|Building Products
+ABT|Abbott Laboratories|Health Care|Health Care Equipment
+ABBV|AbbVie|Health Care|Biotechnology
+ACN|Accenture|Information Technology|IT Consulting & Other Services
+ADBE|Adobe Inc.|Information Technology|Application Software
+AMD|Advanced Micro Devices|Information Technology|Semiconductors
+AES|AES Corporation|Utilities|Independent Power Producers & Energy Traders
+AFL|Aflac|Financials|Life & Health Insurance
+A|Agilent Technologies|Health Care|Life Sciences Tools & Services
+APD|Air Products|Materials|Industrial Gases
+ABNB|Airbnb|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+AKAM|Akamai Technologies|Information Technology|Internet Services & Infrastructure
+ALB|Albemarle Corporation|Materials|Specialty Chemicals
+ARE|Alexandria Real Estate Equities|Real Estate|Office REITs
+ALGN|Align Technology|Health Care|Health Care Supplies
+ALLE|Allegion|Industrials|Building Products
+LNT|Alliant Energy|Utilities|Electric Utilities
+ALL|Allstate|Financials|Property & Casualty Insurance
+GOOGL|Alphabet Inc. (Class A)|Communication Services|Interactive Media & Services
+GOOG|Alphabet Inc. (Class C)|Communication Services|Interactive Media & Services
+MO|Altria|Consumer Staples|Tobacco
+AMZN|Amazon|Consumer Discretionary|Broadline Retail
+AMCR|Amcor|Materials|Paper & Plastic Packaging Products & Materials
+AEE|Ameren|Utilities|Multi-Utilities
+AEP|American Electric Power|Utilities|Electric Utilities
+AXP|American Express|Financials|Consumer Finance
+AIG|American International Group|Financials|Multi-line Insurance
+AMT|American Tower|Real Estate|Telecom Tower REITs
+AWK|American Water Works|Utilities|Water Utilities
+AMP|Ameriprise Financial|Financials|Asset Management & Custody Banks
+AME|Ametek|Industrials|Electrical Components & Equipment
+AMGN|Amgen|Health Care|Biotechnology
+APH|Amphenol|Information Technology|Electronic Components
+ADI|Analog Devices|Information Technology|Semiconductors
+AON|Aon plc|Financials|Insurance Brokers
+APA|APA Corporation|Energy|Oil & Gas Exploration & Production
+APO|Apollo Global Management|Financials|Asset Management & Custody Banks
+AAPL|Apple Inc.|Information Technology|Technology Hardware, Storage & Peripherals
+AMAT|Applied Materials|Information Technology|Semiconductor Materials & Equipment
+APP|AppLovin|Information Technology|Application Software
+APTV|Aptiv|Consumer Discretionary|Automotive Parts & Equipment
+ACGL|Arch Capital Group|Financials|Property & Casualty Insurance
+ADM|Archer Daniels Midland|Consumer Staples|Agricultural Products & Services
+ARES|Ares Management|Financials|Asset Management & Custody Banks
+ANET|Arista Networks|Information Technology|Communications Equipment
+AJG|Arthur J. Gallagher & Co.|Financials|Insurance Brokers
+AIZ|Assurant|Financials|Multi-line Insurance
+T|AT&T|Communication Services|Integrated Telecommunication Services
+ATO|Atmos Energy|Utilities|Gas Utilities
+ADSK|Autodesk|Information Technology|Application Software
+ADP|Automatic Data Processing|Industrials|Human Resource & Employment Services
+AZO|AutoZone|Consumer Discretionary|Automotive Retail
+AVB|AvalonBay Communities|Real Estate|Multi-Family Residential REITs
+AVY|Avery Dennison|Materials|Paper & Plastic Packaging Products & Materials
+AXON|Axon Enterprise|Industrials|Aerospace & Defense
+BKR|Baker Hughes|Energy|Oil & Gas Equipment & Services
+BALL|Ball Corporation|Materials|Metal, Glass & Plastic Containers
+BAC|Bank of America|Financials|Diversified Banks
+BAX|Baxter International|Health Care|Health Care Equipment
+BDX|Becton Dickinson|Health Care|Health Care Equipment
+BRK.B|Berkshire Hathaway|Financials|Multi-Sector Holdings
+BBY|Best Buy|Consumer Discretionary|Computer & Electronics Retail
+TECH|Bio-Techne|Health Care|Life Sciences Tools & Services
+BIIB|Biogen|Health Care|Biotechnology
+BLK|BlackRock|Financials|Asset Management & Custody Banks
+BX|Blackstone Inc.|Financials|Asset Management & Custody Banks
+XYZ|Block, Inc.|Financials|Transaction & Payment Processing Services
+BK|BNY Mellon|Financials|Asset Management & Custody Banks
+BA|Boeing|Industrials|Aerospace & Defense
+BKNG|Booking Holdings|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+BSX|Boston Scientific|Health Care|Health Care Equipment
+BMY|Bristol Myers Squibb|Health Care|Pharmaceuticals
+AVGO|Broadcom|Information Technology|Semiconductors
+BR|Broadridge Financial Solutions|Industrials|Data Processing & Outsourced Services
+BRO|Brown & Brown|Financials|Insurance Brokers
+BF.B|Brown–Forman|Consumer Staples|Distillers & Vintners
+BLDR|Builders FirstSource|Industrials|Building Products
+BG|Bunge Global|Consumer Staples|Agricultural Products & Services
+BXP|BXP, Inc.|Real Estate|Office REITs
+CHRW|C.H. Robinson|Industrials|Air Freight & Logistics
+CDNS|Cadence Design Systems|Information Technology|Application Software
+CPT|Camden Property Trust|Real Estate|Multi-Family Residential REITs
+CPB|Campbell's Company (The)|Consumer Staples|Packaged Foods & Meats
+COF|Capital One|Financials|Consumer Finance
+CAH|Cardinal Health|Health Care|Health Care Distributors
+CCL|Carnival|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+CARR|Carrier Global|Industrials|Building Products
+CVNA|Carvana|Consumer Discretionary|Automotive Retail
+CASY|Casey's|Consumer Staples|Food Retail
+CAT|Caterpillar Inc.|Industrials|Construction Machinery & Heavy Transportation Equipment
+CBOE|Cboe Global Markets|Financials|Financial Exchanges & Data
+CBRE|CBRE Group|Real Estate|Real Estate Services
+CDW|CDW Corporation|Information Technology|Technology Distributors
+COR|Cencora|Health Care|Health Care Distributors
+CNC|Centene Corporation|Health Care|Managed Health Care
+CNP|CenterPoint Energy|Utilities|Multi-Utilities
+CF|CF Industries|Materials|Fertilizers & Agricultural Chemicals
+CRL|Charles River Laboratories|Health Care|Life Sciences Tools & Services
+SCHW|Charles Schwab Corporation|Financials|Investment Banking & Brokerage
+CHTR|Charter Communications|Communication Services|Cable & Satellite
+CVX|Chevron Corporation|Energy|Integrated Oil & Gas
+CMG|Chipotle Mexican Grill|Consumer Discretionary|Restaurants
+CB|Chubb Limited|Financials|Property & Casualty Insurance
+CHD|Church & Dwight|Consumer Staples|Household Products
+CIEN|Ciena|Information Technology|Communications Equipment
+CI|Cigna|Health Care|Health Care Services
+CINF|Cincinnati Financial|Financials|Property & Casualty Insurance
+CTAS|Cintas|Industrials|Diversified Support Services
+CSCO|Cisco|Information Technology|Communications Equipment
+C|Citigroup|Financials|Diversified Banks
+CFG|Citizens Financial Group|Financials|Regional Banks
+CLX|Clorox|Consumer Staples|Household Products
+CME|CME Group|Financials|Financial Exchanges & Data
+CMS|CMS Energy|Utilities|Multi-Utilities
+KO|Coca-Cola Company (The)|Consumer Staples|Soft Drinks & Non-alcoholic Beverages
+CTSH|Cognizant|Information Technology|IT Consulting & Other Services
+COHR|Coherent Corp.|Information Technology|Electronic Components
+COIN|Coinbase|Financials|Financial Exchanges & Data
+CL|Colgate-Palmolive|Consumer Staples|Household Products
+CMCSA|Comcast|Communication Services|Cable & Satellite
+FIX|Comfort Systems USA|Industrials|Construction & Engineering
+CAG|Conagra Brands|Consumer Staples|Packaged Foods & Meats
+COP|ConocoPhillips|Energy|Oil & Gas Exploration & Production
+ED|Consolidated Edison|Utilities|Multi-Utilities
+STZ|Constellation Brands|Consumer Staples|Distillers & Vintners
+CEG|Constellation Energy|Utilities|Electric Utilities
+COO|Cooper Companies (The)|Health Care|Health Care Supplies
+CPRT|Copart|Industrials|Diversified Support Services
+GLW|Corning Inc.|Information Technology|Electronic Components
+CPAY|Corpay|Financials|Transaction & Payment Processing Services
+CTVA|Corteva|Materials|Fertilizers & Agricultural Chemicals
+CSGP|CoStar Group|Real Estate|Real Estate Services
+COST|Costco|Consumer Staples|Consumer Staples Merchandise Retail
+CTRA|Coterra|Energy|Oil & Gas Exploration & Production
+CRH|CRH plc|Materials|Construction Materials
+CRWD|CrowdStrike|Information Technology|Systems Software
+CCI|Crown Castle|Real Estate|Telecom Tower REITs
+CSX|CSX Corporation|Industrials|Rail Transportation
+CMI|Cummins|Industrials|Construction Machinery & Heavy Transportation Equipment
+CVS|CVS Health|Health Care|Health Care Services
+DHR|Danaher Corporation|Health Care|Life Sciences Tools & Services
+DRI|Darden Restaurants|Consumer Discretionary|Restaurants
+DDOG|Datadog|Information Technology|Application Software
+DVA|DaVita|Health Care|Health Care Services
+DECK|Deckers Brands|Consumer Discretionary|Footwear
+DE|Deere & Company|Industrials|Agricultural & Farm Machinery
+DELL|Dell Technologies|Information Technology|Technology Hardware, Storage & Peripherals
+DAL|Delta Air Lines|Industrials|Passenger Airlines
+DVN|Devon Energy|Energy|Oil & Gas Exploration & Production
+DXCM|Dexcom|Health Care|Health Care Equipment
+FANG|Diamondback Energy|Energy|Oil & Gas Exploration & Production
+DLR|Digital Realty|Real Estate|Data Center REITs
+DG|Dollar General|Consumer Staples|Consumer Staples Merchandise Retail
+DLTR|Dollar Tree|Consumer Staples|Consumer Staples Merchandise Retail
+D|Dominion Energy|Utilities|Multi-Utilities
+DPZ|Domino's|Consumer Discretionary|Restaurants
+DASH|DoorDash|Consumer Discretionary|Specialized Consumer Services
+DOV|Dover Corporation|Industrials|Industrial Machinery & Supplies & Components
+DOW|Dow Inc.|Materials|Commodity Chemicals
+DHI|D. R. Horton|Consumer Discretionary|Homebuilding
+DTE|DTE Energy|Utilities|Multi-Utilities
+DUK|Duke Energy|Utilities|Electric Utilities
+DD|DuPont|Materials|Specialty Chemicals
+ETN|Eaton Corporation|Industrials|Electrical Components & Equipment
+EBAY|eBay Inc.|Consumer Discretionary|Broadline Retail
+SATS|EchoStar|Communication Services|Wireless Telecommunication Services
+ECL|Ecolab|Materials|Specialty Chemicals
+EIX|Edison International|Utilities|Electric Utilities
+EW|Edwards Lifesciences|Health Care|Health Care Equipment
+EA|Electronic Arts|Communication Services|Interactive Home Entertainment
+ELV|Elevance Health|Health Care|Managed Health Care
+EME|Emcor|Industrials|Construction & Engineering
+EMR|Emerson Electric|Industrials|Electrical Components & Equipment
+ETR|Entergy|Utilities|Electric Utilities
+EOG|EOG Resources|Energy|Oil & Gas Exploration & Production
+EPAM|EPAM Systems|Information Technology|IT Consulting & Other Services
+EQT|EQT Corporation|Energy|Oil & Gas Exploration & Production
+EFX|Equifax|Industrials|Research & Consulting Services
+EQIX|Equinix|Real Estate|Data Center REITs
+EQR|Equity Residential|Real Estate|Multi-Family Residential REITs
+ERIE|Erie Indemnity|Financials|Insurance Brokers
+ESS|Essex Property Trust|Real Estate|Multi-Family Residential REITs
+EL|Estée Lauder Companies (The)|Consumer Staples|Personal Care Products
+EG|Everest Group|Financials|Reinsurance
+EVRG|Evergy|Utilities|Electric Utilities
+ES|Eversource Energy|Utilities|Electric Utilities
+EXC|Exelon|Utilities|Electric Utilities
+EXE|Expand Energy|Energy|Oil & Gas Exploration & Production
+EXPE|Expedia Group|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+EXPD|Expeditors International|Industrials|Air Freight & Logistics
+EXR|Extra Space Storage|Real Estate|Self-Storage REITs
+XOM|ExxonMobil|Energy|Integrated Oil & Gas
+FFIV|F5, Inc.|Information Technology|Communications Equipment
+FDS|FactSet|Financials|Financial Exchanges & Data
+FICO|Fair Isaac|Information Technology|Application Software
+FAST|Fastenal|Industrials|Trading Companies & Distributors
+FRT|Federal Realty Investment Trust|Real Estate|Retail REITs
+FDX|FedEx|Industrials|Air Freight & Logistics
+FIS|Fidelity National Information Services|Financials|Transaction & Payment Processing Services
+FITB|Fifth Third Bancorp|Financials|Regional Banks
+FSLR|First Solar|Information Technology|Semiconductors
+FE|FirstEnergy|Utilities|Electric Utilities
+FISV|Fiserv|Financials|Transaction & Payment Processing Services
+F|Ford Motor Company|Consumer Discretionary|Automobile Manufacturers
+FTNT|Fortinet|Information Technology|Systems Software
+FTV|Fortive|Industrials|Industrial Machinery & Supplies & Components
+FOXA|Fox Corporation (Class A)|Communication Services|Broadcasting
+FOX|Fox Corporation (Class B)|Communication Services|Broadcasting
+BEN|Franklin Resources|Financials|Asset Management & Custody Banks
+FCX|Freeport-McMoRan|Materials|Copper
+GRMN|Garmin|Consumer Discretionary|Consumer Electronics
+IT|Gartner|Information Technology|IT Consulting & Other Services
+GE|GE Aerospace|Industrials|Aerospace & Defense
+GEHC|GE HealthCare|Health Care|Health Care Equipment
+GEV|GE Vernova|Industrials|Heavy Electrical Equipment
+GEN|Gen Digital|Information Technology|Systems Software
+GNRC|Generac|Industrials|Electrical Components & Equipment
+GD|General Dynamics|Industrials|Aerospace & Defense
+GIS|General Mills|Consumer Staples|Packaged Foods & Meats
+GM|General Motors|Consumer Discretionary|Automobile Manufacturers
+GPC|Genuine Parts Company|Consumer Discretionary|Distributors
+GILD|Gilead Sciences|Health Care|Biotechnology
+GPN|Global Payments|Financials|Transaction & Payment Processing Services
+GL|Globe Life|Financials|Life & Health Insurance
+GDDY|GoDaddy|Information Technology|Internet Services & Infrastructure
+GS|Goldman Sachs|Financials|Investment Banking & Brokerage
+HAL|Halliburton|Energy|Oil & Gas Equipment & Services
+HIG|Hartford (The)|Financials|Property & Casualty Insurance
+HAS|Hasbro|Consumer Discretionary|Leisure Products
+HCA|HCA Healthcare|Health Care|Health Care Facilities
+DOC|Healthpeak Properties|Real Estate|Health Care REITs
+HSIC|Henry Schein|Health Care|Health Care Distributors
+HSY|Hershey Company (The)|Consumer Staples|Packaged Foods & Meats
+HPE|Hewlett Packard Enterprise|Information Technology|Technology Hardware, Storage & Peripherals
+HLT|Hilton Worldwide|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+HD|Home Depot (The)|Consumer Discretionary|Home Improvement Retail
+HON|Honeywell|Industrials|Industrial Conglomerates
+HRL|Hormel Foods|Consumer Staples|Packaged Foods & Meats
+HST|Host Hotels & Resorts|Real Estate|Hotel & Resort REITs
+HWM|Howmet Aerospace|Industrials|Aerospace & Defense
+HPQ|HP Inc.|Information Technology|Technology Hardware, Storage & Peripherals
+HUBB|Hubbell Incorporated|Industrials|Industrial Machinery & Supplies & Components
+HUM|Humana|Health Care|Managed Health Care
+HBAN|Huntington Bancshares|Financials|Regional Banks
+HII|Huntington Ingalls Industries|Industrials|Aerospace & Defense
+IBM|IBM|Information Technology|IT Consulting & Other Services
+IEX|IDEX Corporation|Industrials|Industrial Machinery & Supplies & Components
+IDXX|Idexx Laboratories|Health Care|Health Care Equipment
+ITW|Illinois Tool Works|Industrials|Industrial Machinery & Supplies & Components
+INCY|Incyte|Health Care|Biotechnology
+IR|Ingersoll Rand|Industrials|Industrial Machinery & Supplies & Components
+PODD|Insulet Corporation|Health Care|Health Care Equipment
+INTC|Intel|Information Technology|Semiconductors
+IBKR|Interactive Brokers|Financials|Investment Banking & Brokerage
+ICE|Intercontinental Exchange|Financials|Financial Exchanges & Data
+IFF|International Flavors & Fragrances|Materials|Specialty Chemicals
+IP|International Paper|Materials|Paper & Plastic Packaging Products & Materials
+INTU|Intuit|Information Technology|Application Software
+ISRG|Intuitive Surgical|Health Care|Health Care Equipment
+IVZ|Invesco|Financials|Asset Management & Custody Banks
+INVH|Invitation Homes|Real Estate|Single-Family Residential REITs
+IQV|IQVIA|Health Care|Life Sciences Tools & Services
+IRM|Iron Mountain|Real Estate|Other Specialized REITs
+JBHT|J.B. Hunt|Industrials|Cargo Ground Transportation
+JBL|Jabil|Information Technology|Electronic Manufacturing Services
+JKHY|Jack Henry & Associates|Financials|Transaction & Payment Processing Services
+J|Jacobs Solutions|Industrials|Construction & Engineering
+JNJ|Johnson & Johnson|Health Care|Pharmaceuticals
+JCI|Johnson Controls|Industrials|Building Products
+JPM|JPMorgan Chase|Financials|Diversified Banks
+KVUE|Kenvue|Consumer Staples|Personal Care Products
+KDP|Keurig Dr Pepper|Consumer Staples|Soft Drinks & Non-alcoholic Beverages
+KEY|KeyCorp|Financials|Regional Banks
+KEYS|Keysight Technologies|Information Technology|Electronic Equipment & Instruments
+KMB|Kimberly-Clark|Consumer Staples|Household Products
+KIM|Kimco Realty|Real Estate|Retail REITs
+KMI|Kinder Morgan|Energy|Oil & Gas Storage & Transportation
+KKR|KKR & Co.|Financials|Asset Management & Custody Banks
+KLAC|KLA Corporation|Information Technology|Semiconductor Materials & Equipment
+KHC|Kraft Heinz|Consumer Staples|Packaged Foods & Meats
+KR|Kroger|Consumer Staples|Food Retail
+LHX|L3Harris|Industrials|Aerospace & Defense
+LH|Labcorp|Health Care|Health Care Services
+LRCX|Lam Research|Information Technology|Semiconductor Materials & Equipment
+LVS|Las Vegas Sands|Consumer Discretionary|Casinos & Gaming
+LDOS|Leidos|Industrials|Diversified Support Services
+LEN|Lennar|Consumer Discretionary|Homebuilding
+LII|Lennox International|Industrials|Building Products
+LLY|Lilly (Eli)|Health Care|Pharmaceuticals
+LIN|Linde plc|Materials|Industrial Gases
+LYV|Live Nation Entertainment|Communication Services|Movies & Entertainment
+LMT|Lockheed Martin|Industrials|Aerospace & Defense
+L|Loews Corporation|Financials|Multi-line Insurance
+LOW|Lowe's|Consumer Discretionary|Home Improvement Retail
+LULU|Lululemon Athletica|Consumer Discretionary|Apparel, Accessories & Luxury Goods
+LITE|Lumentum|Information Technology|Communications Equipment
+LYB|LyondellBasell|Materials|Specialty Chemicals
+MTB|M&T Bank|Financials|Regional Banks
+MPC|Marathon Petroleum|Energy|Oil & Gas Refining & Marketing
+MAR|Marriott International|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+MRSH|Marsh McLennan|Financials|Insurance Brokers
+MLM|Martin Marietta Materials|Materials|Construction Materials
+MAS|Masco|Industrials|Building Products
+MA|Mastercard|Financials|Transaction & Payment Processing Services
+MKC|McCormick & Company|Consumer Staples|Packaged Foods & Meats
+MCD|McDonald's|Consumer Discretionary|Restaurants
+MCK|McKesson Corporation|Health Care|Health Care Distributors
+MDT|Medtronic|Health Care|Health Care Equipment
+MRK|Merck & Co.|Health Care|Pharmaceuticals
+META|Meta Platforms|Communication Services|Interactive Media & Services
+MET|MetLife|Financials|Life & Health Insurance
+MTD|Mettler Toledo|Health Care|Life Sciences Tools & Services
+MGM|MGM Resorts|Consumer Discretionary|Casinos & Gaming
+MCHP|Microchip Technology|Information Technology|Semiconductors
+MU|Micron Technology|Information Technology|Semiconductors
+MSFT|Microsoft|Information Technology|Systems Software
+MAA|Mid-America Apartment Communities|Real Estate|Multi-Family Residential REITs
+MRNA|Moderna|Health Care|Biotechnology
+TAP|Molson Coors Beverage Company|Consumer Staples|Brewers
+MDLZ|Mondelez International|Consumer Staples|Packaged Foods & Meats
+MPWR|Monolithic Power Systems|Information Technology|Semiconductors
+MNST|Monster Beverage|Consumer Staples|Soft Drinks & Non-alcoholic Beverages
+MCO|Moody's Corporation|Financials|Financial Exchanges & Data
+MS|Morgan Stanley|Financials|Investment Banking & Brokerage
+MOS|Mosaic Company (The)|Materials|Fertilizers & Agricultural Chemicals
+MSI|Motorola Solutions|Information Technology|Communications Equipment
+MSCI|MSCI Inc.|Financials|Financial Exchanges & Data
+NDAQ|Nasdaq, Inc.|Financials|Financial Exchanges & Data
+NTAP|NetApp|Information Technology|Technology Hardware, Storage & Peripherals
+NFLX|Netflix|Communication Services|Movies & Entertainment
+NEM|Newmont|Materials|Gold
+NWSA|News Corp (Class A)|Communication Services|Publishing
+NWS|News Corp (Class B)|Communication Services|Publishing
+NEE|NextEra Energy|Utilities|Multi-Utilities
+NKE|Nike, Inc.|Consumer Discretionary|Apparel, Accessories & Luxury Goods
+NI|NiSource|Utilities|Multi-Utilities
+NDSN|Nordson Corporation|Industrials|Industrial Machinery & Supplies & Components
+NSC|Norfolk Southern|Industrials|Rail Transportation
+NTRS|Northern Trust|Financials|Asset Management & Custody Banks
+NOC|Northrop Grumman|Industrials|Aerospace & Defense
+NCLH|Norwegian Cruise Line Holdings|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+NRG|NRG Energy|Utilities|Independent Power Producers & Energy Traders
+NUE|Nucor|Materials|Steel
+NVDA|Nvidia|Information Technology|Semiconductors
+NVR|NVR, Inc.|Consumer Discretionary|Homebuilding
+NXPI|NXP Semiconductors|Information Technology|Semiconductors
+ORLY|O’Reilly Automotive|Consumer Discretionary|Automotive Retail
+OXY|Occidental Petroleum|Energy|Oil & Gas Exploration & Production
+ODFL|Old Dominion|Industrials|Cargo Ground Transportation
+OMC|Omnicom Group|Communication Services|Advertising
+ON|ON Semiconductor|Information Technology|Semiconductors
+OKE|Oneok|Energy|Oil & Gas Storage & Transportation
+ORCL|Oracle Corporation|Information Technology|Application Software
+OTIS|Otis Worldwide|Industrials|Industrial Machinery & Supplies & Components
+PCAR|Paccar|Industrials|Construction Machinery & Heavy Transportation Equipment
+PKG|Packaging Corporation of America|Materials|Paper & Plastic Packaging Products & Materials
+PLTR|Palantir Technologies|Information Technology|Application Software
+PANW|Palo Alto Networks|Information Technology|Systems Software
+PSKY|Paramount Skydance Corporation|Communication Services|Movies & Entertainment
+PH|Parker Hannifin|Industrials|Industrial Machinery & Supplies & Components
+PAYX|Paychex|Industrials|Human Resource & Employment Services
+PYPL|PayPal|Financials|Transaction & Payment Processing Services
+PNR|Pentair|Industrials|Industrial Machinery & Supplies & Components
+PEP|PepsiCo|Consumer Staples|Soft Drinks & Non-alcoholic Beverages
+PFE|Pfizer|Health Care|Pharmaceuticals
+PCG|PG&E Corporation|Utilities|Multi-Utilities
+PM|Philip Morris International|Consumer Staples|Tobacco
+PSX|Phillips 66|Energy|Oil & Gas Refining & Marketing
+PNW|Pinnacle West Capital|Utilities|Multi-Utilities
+PNC|PNC Financial Services|Financials|Diversified Banks
+POOL|Pool Corporation|Consumer Discretionary|Distributors
+PPG|PPG Industries|Materials|Specialty Chemicals
+PPL|PPL Corporation|Utilities|Electric Utilities
+PFG|Principal Financial Group|Financials|Life & Health Insurance
+PG|Procter & Gamble|Consumer Staples|Personal Care Products
+PGR|Progressive Corporation|Financials|Property & Casualty Insurance
+PLD|Prologis|Real Estate|Industrial REITs
+PRU|Prudential Financial|Financials|Life & Health Insurance
+PEG|Public Service Enterprise Group|Utilities|Electric Utilities
+PTC|PTC Inc.|Information Technology|Application Software
+PSA|Public Storage|Real Estate|Self-Storage REITs
+PHM|PulteGroup|Consumer Discretionary|Homebuilding
+PWR|Quanta Services|Industrials|Construction & Engineering
+QCOM|Qualcomm|Information Technology|Semiconductors
+DGX|Quest Diagnostics|Health Care|Health Care Services
+Q|Qnity Electronics|Information Technology|Semiconductor Materials & Equipment
+RL|Ralph Lauren Corporation|Consumer Discretionary|Apparel, Accessories & Luxury Goods
+RJF|Raymond James Financial|Financials|Investment Banking & Brokerage
+RTX|RTX Corporation|Industrials|Aerospace & Defense
+O|Realty Income|Real Estate|Retail REITs
+REG|Regency Centers|Real Estate|Retail REITs
+REGN|Regeneron Pharmaceuticals|Health Care|Biotechnology
+RF|Regions Financial Corporation|Financials|Regional Banks
+RSG|Republic Services|Industrials|Environmental & Facilities Services
+RMD|ResMed|Health Care|Health Care Equipment
+RVTY|Revvity|Health Care|Health Care Equipment
+HOOD|Robinhood Markets|Financials|Investment Banking & Brokerage
+ROK|Rockwell Automation|Industrials|Electrical Components & Equipment
+ROL|Rollins, Inc.|Industrials|Environmental & Facilities Services
+ROP|Roper Technologies|Information Technology|Electronic Equipment & Instruments
+ROST|Ross Stores|Consumer Discretionary|Apparel Retail
+RCL|Royal Caribbean Group|Consumer Discretionary|Hotels, Resorts & Cruise Lines
+SPGI|S&P Global|Financials|Financial Exchanges & Data
+CRM|Salesforce|Information Technology|Application Software
+SNDK|Sandisk|Information Technology|Technology Hardware, Storage & Peripherals
+SBAC|SBA Communications|Real Estate|Telecom Tower REITs
+SLB|Schlumberger|Energy|Oil & Gas Equipment & Services
+STX|Seagate Technology|Information Technology|Technology Hardware, Storage & Peripherals
+SRE|Sempra|Utilities|Multi-Utilities
+NOW|ServiceNow|Information Technology|Systems Software
+SHW|Sherwin-Williams|Materials|Specialty Chemicals
+SPG|Simon Property Group|Real Estate|Retail REITs
+SWKS|Skyworks Solutions|Information Technology|Semiconductors
+SJM|J.M. Smucker Company (The)|Consumer Staples|Packaged Foods & Meats
+SW|Smurfit Westrock|Materials|Paper & Plastic Packaging Products & Materials
+SNA|Snap-on|Industrials|Industrial Machinery & Supplies & Components
+SOLV|Solventum|Health Care|Health Care Technology
+SO|Southern Company|Utilities|Electric Utilities
+LUV|Southwest Airlines|Industrials|Passenger Airlines
+SWK|Stanley Black & Decker|Industrials|Industrial Machinery & Supplies & Components
+SBUX|Starbucks|Consumer Discretionary|Restaurants
+STT|State Street Corporation|Financials|Asset Management & Custody Banks
+STLD|Steel Dynamics|Materials|Steel
+STE|Steris|Health Care|Health Care Equipment
+SYK|Stryker Corporation|Health Care|Health Care Equipment
+SMCI|Supermicro|Information Technology|Technology Hardware, Storage & Peripherals
+SYF|Synchrony Financial|Financials|Consumer Finance
+SNPS|Synopsys|Information Technology|Application Software
+SYY|Sysco|Consumer Staples|Food Distributors
+TMUS|T-Mobile US|Communication Services|Wireless Telecommunication Services
+TROW|T. Rowe Price|Financials|Asset Management & Custody Banks
+TTWO|Take-Two Interactive|Communication Services|Interactive Home Entertainment
+TPR|Tapestry, Inc.|Consumer Discretionary|Apparel, Accessories & Luxury Goods
+TRGP|Targa Resources|Energy|Oil & Gas Storage & Transportation
+TGT|Target Corporation|Consumer Staples|Consumer Staples Merchandise Retail
+TEL|TE Connectivity|Information Technology|Electronic Manufacturing Services
+TDY|Teledyne Technologies|Information Technology|Electronic Equipment & Instruments
+TER|Teradyne|Information Technology|Semiconductor Materials & Equipment
+TSLA|Tesla, Inc.|Consumer Discretionary|Automobile Manufacturers
+TXN|Texas Instruments|Information Technology|Semiconductors
+TPL|Texas Pacific Land Corporation|Energy|Oil & Gas Exploration & Production
+TXT|Textron|Industrials|Aerospace & Defense
+TMO|Thermo Fisher Scientific|Health Care|Life Sciences Tools & Services
+TJX|TJX Companies|Consumer Discretionary|Apparel Retail
+TKO|TKO Group Holdings|Communication Services|Movies & Entertainment
+TTD|Trade Desk (The)|Communication Services|Advertising
+TSCO|Tractor Supply|Consumer Discretionary|Other Specialty Retail
+TT|Trane Technologies|Industrials|Building Products
+TDG|TransDigm Group|Industrials|Aerospace & Defense
+TRV|Travelers Companies (The)|Financials|Property & Casualty Insurance
+TRMB|Trimble Inc.|Information Technology|Application Software
+TFC|Truist Financial|Financials|Diversified Banks
+TYL|Tyler Technologies|Information Technology|Application Software
+TSN|Tyson Foods|Consumer Staples|Packaged Foods & Meats
+USB|U.S. Bancorp|Financials|Diversified Banks
+UBER|Uber|Industrials|Passenger Ground Transportation
+UDR|UDR, Inc.|Real Estate|Multi-Family Residential REITs
+ULTA|Ulta Beauty|Consumer Discretionary|Other Specialty Retail
+UNP|Union Pacific Corporation|Industrials|Rail Transportation
+UAL|United Airlines Holdings|Industrials|Passenger Airlines
+UPS|United Parcel Service|Industrials|Air Freight & Logistics
+URI|United Rentals|Industrials|Trading Companies & Distributors
+UNH|UnitedHealth Group|Health Care|Managed Health Care
+UHS|Universal Health Services|Health Care|Health Care Facilities
+VLO|Valero Energy|Energy|Oil & Gas Refining & Marketing
+VTR|Ventas|Real Estate|Health Care REITs
+VLTO|Veralto|Industrials|Environmental & Facilities Services
+VRSN|Verisign|Information Technology|Internet Services & Infrastructure
+VRSK|Verisk Analytics|Industrials|Research & Consulting Services
+VZ|Verizon|Communication Services|Integrated Telecommunication Services
+VRTX|Vertex Pharmaceuticals|Health Care|Biotechnology
+VRT|Vertiv|Industrials|Electrical Components & Equipment
+VTRS|Viatris|Health Care|Pharmaceuticals
+VICI|Vici Properties|Real Estate|Hotel & Resort REITs
+V|Visa Inc.|Financials|Transaction & Payment Processing Services
+VST|Vistra Corp .|Utilities|Multi-Utilities
+VMC|Vulcan Materials Company|Materials|Construction Materials
+WRB|W. R. Berkley Corporation|Financials|Property & Casualty Insurance
+GWW|W. W. Grainger|Industrials|Industrial Machinery & Supplies & Components
+WAB|Wabtec|Industrials|Construction Machinery & Heavy Transportation Equipment
+WMT|Walmart|Consumer Staples|Consumer Staples Merchandise Retail
+DIS|Walt Disney Company (The)|Communication Services|Movies & Entertainment
+WBD|Warner Bros. Discovery|Communication Services|Broadcasting
+WM|Waste Management|Industrials|Environmental & Facilities Services
+WAT|Waters Corporation|Health Care|Life Sciences Tools & Services
+WEC|WEC Energy Group|Utilities|Electric Utilities
+WFC|Wells Fargo|Financials|Diversified Banks
+WELL|Welltower|Real Estate|Health Care REITs
+WST|West Pharmaceutical Services|Health Care|Health Care Supplies
+WDC|Western Digital|Information Technology|Technology Hardware, Storage & Peripherals
+WY|Weyerhaeuser|Real Estate|Timber REITs
+WSM|Williams-Sonoma, Inc.|Consumer Discretionary|Homefurnishing Retail
+WMB|Williams Companies|Energy|Oil & Gas Storage & Transportation
+WTW|Willis Towers Watson|Financials|Insurance Brokers
+WDAY|Workday, Inc.|Information Technology|Application Software
+WYNN|Wynn Resorts|Consumer Discretionary|Casinos & Gaming
+XEL|Xcel Energy|Utilities|Multi-Utilities
+XYL|Xylem Inc.|Industrials|Industrial Machinery & Supplies & Components
+YUM|Yum! Brands|Consumer Discretionary|Restaurants
+ZBRA|Zebra Technologies|Information Technology|Electronic Equipment & Instruments
+ZBH|Zimmer Biomet|Health Care|Health Care Equipment
+ZTS|Zoetis|Health Care|Pharmaceuticals
+    `.trim();
+
+    const sectorProfiles = {
+      "Communication Services": { pe: 28, peg: 1.8, analyst: 2.3, upside: 11, yield: 0.8, quality: 74, volatility: 63, price: 175 },
+      "Consumer Discretionary": { pe: 30, peg: 1.9, analyst: 2.5, upside: 12, yield: 0.7, quality: 71, volatility: 67, price: 155 },
+      "Consumer Staples": { pe: 24, peg: 2.1, analyst: 2.3, upside: 7, yield: 2.3, quality: 77, volatility: 42, price: 92 },
+      "Energy": { pe: 14, peg: 1.4, analyst: 2.6, upside: 10, yield: 3.1, quality: 67, volatility: 70, price: 88 },
+      "Financials": { pe: 16, peg: 1.5, analyst: 2.4, upside: 8, yield: 2, quality: 73, volatility: 55, price: 108 },
+      "Health Care": { pe: 22, peg: 1.7, analyst: 2.2, upside: 9, yield: 1.2, quality: 79, volatility: 48, price: 132 },
+      "Industrials": { pe: 21, peg: 1.6, analyst: 2.4, upside: 8, yield: 1.5, quality: 75, volatility: 54, price: 145 },
+      "Information Technology": { pe: 31, peg: 1.9, analyst: 2.2, upside: 13, yield: 0.4, quality: 76, volatility: 66, price: 210 },
+      "Materials": { pe: 18, peg: 1.7, analyst: 2.7, upside: 7, yield: 1.9, quality: 68, volatility: 59, price: 101 },
+      "Real Estate": { pe: 27, peg: 2.2, analyst: 2.8, upside: 6, yield: 3.4, quality: 69, volatility: 46, price: 96 },
+      "Utilities": { pe: 19, peg: 2.5, analyst: 2.8, upside: 5, yield: 3, quality: 72, volatility: 34, price: 79 }
+    };
+
+    const state = {
+      customMetrics: {},
+      liveMetrics: {},
+      selected: new Set(),
+      activePreset: "balanced",
+      tableSort: { column: "fit", direction: "desc" }
+    };
+
+    const els = {
+      personaGrid: document.getElementById("personaGrid"),
+      searchInput: document.getElementById("searchInput"),
+      sectorSelect: document.getElementById("sectorSelect"),
+      sortSelect: document.getElementById("sortSelect"),
+      maxRowsInput: document.getElementById("maxRowsInput"),
+      maxPeRange: document.getElementById("maxPeRange"),
+      maxPegRange: document.getElementById("maxPegRange"),
+      minUpsideRange: document.getElementById("minUpsideRange"),
+      minYieldRange: document.getElementById("minYieldRange"),
+      maxAnalystRange: document.getElementById("maxAnalystRange"),
+      minQualityRange: document.getElementById("minQualityRange"),
+      maxVolatilityRange: document.getElementById("maxVolatilityRange"),
+      sectorBalanceRange: document.getElementById("sectorBalanceRange"),
+      stockColumnFilter: document.getElementById("stockColumnFilter"),
+      sectorColumnFilter: document.getElementById("sectorColumnFilter"),
+      peColumnFilter: document.getElementById("peColumnFilter"),
+      pegColumnFilter: document.getElementById("pegColumnFilter"),
+      analystColumnFilter: document.getElementById("analystColumnFilter"),
+      upsideColumnFilter: document.getElementById("upsideColumnFilter"),
+      yieldColumnFilter: document.getElementById("yieldColumnFilter"),
+      qualityColumnFilter: document.getElementById("qualityColumnFilter"),
+      volatilityColumnFilter: document.getElementById("volatilityColumnFilter"),
+      fitColumnFilter: document.getElementById("fitColumnFilter"),
+      clearColumnFiltersBtn: document.getElementById("clearColumnFiltersBtn"),
+      maxPeOut: document.getElementById("maxPeOut"),
+      maxPegOut: document.getElementById("maxPegOut"),
+      minUpsideOut: document.getElementById("minUpsideOut"),
+      minYieldOut: document.getElementById("minYieldOut"),
+      maxAnalystOut: document.getElementById("maxAnalystOut"),
+      minQualityOut: document.getElementById("minQualityOut"),
+      maxVolatilityOut: document.getElementById("maxVolatilityOut"),
+      sectorBalanceOut: document.getElementById("sectorBalanceOut"),
+      showAllBtn: document.getElementById("showAllBtn"),
+      stocksBody: document.getElementById("stocksBody"),
+      shortlistContainer: document.getElementById("shortlistContainer"),
+      blendSummary: document.getElementById("blendSummary"),
+      positiveCommentary: document.getElementById("positiveCommentary"),
+      criticalCommentary: document.getElementById("criticalCommentary"),
+      resultsTag: document.getElementById("resultsTag"),
+      metricUniverse: document.getElementById("metricUniverse"),
+      metricFiltered: document.getElementById("metricFiltered"),
+      metricSelected: document.getElementById("metricSelected"),
+      metricSectors: document.getElementById("metricSectors"),
+      providerSelect: document.getElementById("providerSelect"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      liveScopeSelect: document.getElementById("liveScopeSelect"),
+      liveLimitInput: document.getElementById("liveLimitInput"),
+      manualTickersInput: document.getElementById("manualTickersInput"),
+      loadLiveDataBtn: document.getElementById("loadLiveDataBtn"),
+      clearLiveDataBtn: document.getElementById("clearLiveDataBtn"),
+      liveDataStatus: document.getElementById("liveDataStatus"),
+      csvInput: document.getElementById("csvInput"),
+      applyCsvBtn: document.getElementById("applyCsvBtn"),
+      clearCsvBtn: document.getElementById("clearCsvBtn"),
+      csvStatus: document.getElementById("csvStatus")
+    };
+
+    function hashCode(text) {
+      let hash = 0;
+      for (let i = 0; i < text.length; i += 1) {
+        hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
+      }
+      return Math.abs(hash);
+    }
+
+    function seededUnit(text, salt = 0) {
+      const raw = Math.sin(hashCode(text) * 12.9898 + salt * 78.233) * 43758.5453;
+      return raw - Math.floor(raw);
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function fmtNum(value, digits = 1) {
+      return Number(value).toFixed(digits);
+    }
+
+    function fmtPct(value) {
+      const sign = value > 0 ? "+" : "";
+      return sign + fmtNum(value, 1) + "%";
+    }
+
+    function asArray(payload) {
+      if (Array.isArray(payload)) return payload;
+      if (payload && Array.isArray(payload.data)) return payload.data;
+      return payload ? [payload] : [];
+    }
+
+    function firstItem(payload) {
+      return asArray(payload)[0] || null;
+    }
+
+    function pickNumber(source, keys) {
+      if (!source) return null;
+      for (const key of keys) {
+        const value = source[key];
+        if (value === null || value === undefined || value === "") continue;
+        const num = Number(value);
+        if (!Number.isNaN(num) && Number.isFinite(num)) return num;
+      }
+      return null;
+    }
+
+    function clampRound(value, min, max) {
+      return Math.round(clamp(value, min, max));
+    }
+
+    function parseUniverse(raw) {
+      return raw.split("\n").map((line, index) => {
+        const [ticker, name, sector, industry] = line.split("|");
+        const defaults = buildStarterMetrics({ ticker, name, sector, industry, index });
+        return { ticker, name, sector, industry, index, ...defaults };
+      });
+    }
+
+    function buildStarterMetrics(stock) {
+      const base = sectorProfiles[stock.sector] || sectorProfiles["Industrials"];
+      const a = seededUnit(stock.ticker, 1);
+      const b = seededUnit(stock.ticker, 2);
+      const c = seededUnit(stock.ticker, 3);
+      const d = seededUnit(stock.ticker, 4);
+      const e = seededUnit(stock.ticker, 5);
+      const price = Math.max(18, base.price * (0.55 + a * 1.55));
+      const pe = clamp(base.pe + (b - 0.5) * 18, 8, 62);
+      const peg = clamp(base.peg + (c - 0.5) * 1.4, 0.6, 4.1);
+      const analyst = clamp(base.analyst + (d - 0.5) * 1.2, 1.1, 4.7);
+      const upside = clamp(base.upside + (e - 0.5) * 22, -18, 36);
+      const targetPrice = price * (1 + upside / 100);
+      const dividendYield = clamp(base.yield + (a - 0.5) * 2.4, 0, 6.2);
+      const quality = clamp(base.quality + (b - 0.5) * 22, 40, 95);
+      const volatility = clamp(base.volatility + (c - 0.5) * 28, 22, 94);
+      return {
+        price,
+        pe,
+        peg,
+        analyst,
+        upside,
+        targetPrice,
+        dividendYield,
+        quality,
+        volatility
+      };
+    }
+
+    function mergeMetrics(stock) {
+      const live = state.liveMetrics[stock.ticker];
+      const custom = state.customMetrics[stock.ticker];
+      return { ...stock, ...(live || {}), ...(custom || {}) };
+    }
+
+    const universe = parseUniverse(baseUniverseRaw);
+
+    function stockStyles(stock) {
+      const tags = [];
+      if (stock.pe <= 20 || stock.peg <= 1.4) tags.push("value");
+      if (stock.upside >= 12 || (stock.pe >= 28 && stock.peg <= 2.2)) tags.push("growth");
+      if (stock.dividendYield >= 2.5) tags.push("income");
+      if (stock.volatility <= 45 || stock.quality >= 82) tags.push("steady");
+      if (!tags.length) tags.push("blend");
+      return [...new Set(tags)];
+    }
+
+    function currentFilters() {
+      return {
+        search: els.searchInput.value.trim().toLowerCase(),
+        sector: els.sectorSelect.value,
+        sort: els.sortSelect.value,
+        maxRows: Number(els.maxRowsInput.value),
+        maxPe: Number(els.maxPeRange.value),
+        maxPeg: Number(els.maxPegRange.value),
+        minUpside: Number(els.minUpsideRange.value),
+        minYield: Number(els.minYieldRange.value),
+        maxAnalyst: Number(els.maxAnalystRange.value),
+        minQuality: Number(els.minQualityRange.value),
+        maxVolatility: Number(els.maxVolatilityRange.value),
+        sectorBalanceWarn: Number(els.sectorBalanceRange.value),
+        columnStock: els.stockColumnFilter.value.trim().toLowerCase(),
+        columnSector: els.sectorColumnFilter.value,
+        columnPeMax: Number(els.peColumnFilter.value),
+        columnPegMax: Number(els.pegColumnFilter.value),
+        columnAnalystMax: Number(els.analystColumnFilter.value),
+        columnUpsideMin: Number(els.upsideColumnFilter.value),
+        columnYieldMin: Number(els.yieldColumnFilter.value),
+        columnQualityMin: Number(els.qualityColumnFilter.value),
+        columnVolatilityMax: Number(els.volatilityColumnFilter.value),
+        columnFitMin: Number(els.fitColumnFilter.value)
+      };
+    }
+
+    function fitScore(stock, filters) {
+      const peScore = clamp((filters.maxPe - stock.pe + 18) / 18, 0, 1);
+      const pegScore = clamp((filters.maxPeg - stock.peg + 1.2) / 1.2, 0, 1);
+      const upsideScore = clamp((stock.upside - filters.minUpside + 12) / 20, 0, 1);
+      const yieldScore = clamp((stock.dividendYield - filters.minYield + 1.2) / 2.6, 0, 1);
+      const analystScore = clamp((filters.maxAnalyst - stock.analyst + 1.2) / 1.2, 0, 1);
+      const qualityScore = clamp((stock.quality - filters.minQuality + 18) / 18, 0, 1);
+      const volatilityScore = clamp((filters.maxVolatility - stock.volatility + 18) / 18, 0, 1);
+      return Math.round((peScore + pegScore + upsideScore + yieldScore + analystScore + qualityScore + volatilityScore) / 7 * 100);
+    }
+
+    function getFilteredStocks() {
+      const filters = currentFilters();
+      const matches = universe
+        .map(mergeMetrics)
+        .map((stock) => ({ ...stock, styles: stockStyles(stock) }))
+        .map((stock) => ({ ...stock, fit: fitScore(stock, filters) }))
+        .filter((stock) => {
+          const blob = `${stock.ticker} ${stock.name} ${stock.sector} ${stock.industry}`.toLowerCase();
+          if (filters.search && !blob.includes(filters.search)) return false;
+          if (filters.sector !== "All sectors" && stock.sector !== filters.sector) return false;
+          if (stock.pe > filters.maxPe) return false;
+          if (stock.peg > filters.maxPeg) return false;
+          if (stock.upside < filters.minUpside) return false;
+          if (stock.dividendYield < filters.minYield) return false;
+          if (stock.analyst > filters.maxAnalyst) return false;
+          if (stock.quality < filters.minQuality) return false;
+          if (stock.volatility > filters.maxVolatility) return false;
+          if (filters.columnStock) {
+            const columnBlob = `${stock.ticker} ${stock.name}`.toLowerCase();
+            if (!columnBlob.includes(filters.columnStock)) return false;
+          }
+          if (filters.columnSector && filters.columnSector !== "All sectors" && stock.sector !== filters.columnSector) return false;
+          if (!Number.isNaN(filters.columnPeMax) && stock.pe > filters.columnPeMax) return false;
+          if (!Number.isNaN(filters.columnPegMax) && stock.peg > filters.columnPegMax) return false;
+          if (!Number.isNaN(filters.columnAnalystMax) && stock.analyst > filters.columnAnalystMax) return false;
+          if (!Number.isNaN(filters.columnUpsideMin) && stock.upside < filters.columnUpsideMin) return false;
+          if (!Number.isNaN(filters.columnYieldMin) && stock.dividendYield < filters.columnYieldMin) return false;
+          if (!Number.isNaN(filters.columnQualityMin) && stock.quality < filters.columnQualityMin) return false;
+          if (!Number.isNaN(filters.columnVolatilityMax) && stock.volatility > filters.columnVolatilityMax) return false;
+          if (!Number.isNaN(filters.columnFitMin) && stock.fit < filters.columnFitMin) return false;
+          return true;
+        });
+
+      const activeSort = state.tableSort || mapDropdownSort(filters.sort);
+      matches.sort((left, right) => compareStocks(left, right, activeSort.column, activeSort.direction));
+
+      return { filters, matches, visible: matches.slice(0, filters.maxRows) };
+    }
+
+    function mapDropdownSort(sortValue) {
+      switch (sortValue) {
+        case "upside":
+          return { column: "upside", direction: "desc" };
+        case "analyst":
+          return { column: "analyst", direction: "asc" };
+        case "peg":
+          return { column: "peg", direction: "asc" };
+        case "yield":
+          return { column: "yield", direction: "desc" };
+        case "name":
+          return { column: "stock", direction: "asc" };
+        case "fit":
+        default:
+          return { column: "fit", direction: "desc" };
+      }
+    }
+
+    function compareStocks(left, right, column, direction) {
+      let result = 0;
+      switch (column) {
+        case "stock":
+          result = left.name.localeCompare(right.name) || left.ticker.localeCompare(right.ticker);
+          break;
+        case "sector":
+          result = left.sector.localeCompare(right.sector) || left.name.localeCompare(right.name);
+          break;
+        case "pe":
+          result = left.pe - right.pe;
+          break;
+        case "peg":
+          result = left.peg - right.peg;
+          break;
+        case "analyst":
+          result = left.analyst - right.analyst;
+          break;
+        case "upside":
+          result = left.upside - right.upside;
+          break;
+        case "yield":
+          result = left.dividendYield - right.dividendYield;
+          break;
+        case "quality":
+          result = left.quality - right.quality;
+          break;
+        case "volatility":
+          result = left.volatility - right.volatility;
+          break;
+        case "fit":
+        default:
+          result = left.fit - right.fit || left.upside - right.upside;
+          break;
+      }
+      return direction === "desc" ? -result : result;
+    }
+
+    function updateSortIndicators() {
+      const columns = ["stock", "sector", "pe", "peg", "analyst", "upside", "yield", "quality", "volatility", "fit"];
+      columns.forEach((column) => {
+        const el = document.getElementById(`sortIndicator-${column}`);
+        if (!el) return;
+        if (state.tableSort.column === column) {
+          el.textContent = state.tableSort.direction === "asc" ? "↑" : "↓";
+        } else {
+          el.textContent = "-";
+        }
+      });
+    }
+
+    function scoreClass(value, goodCut, warnCut, reverse = false) {
+      if (reverse) {
+        if (value <= goodCut) return "good";
+        if (value <= warnCut) return "warn";
+        return "bad";
+      }
+      if (value >= goodCut) return "good";
+      if (value >= warnCut) return "warn";
+      return "bad";
+    }
+
+    function renderTable() {
+      const { matches, visible } = getFilteredStocks();
+      els.resultsTag.textContent = `${matches.length} matches`;
+      els.metricFiltered.textContent = matches.length;
+      els.stocksBody.innerHTML = "";
+
+      if (!visible.length) {
+        els.stocksBody.innerHTML = `
+          <tr>
+            <td colspan="11">
+              <div class="empty">No stocks match the current filters. Try relaxing one or two sliders.</div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      visible.forEach((stock) => {
+        const selected = state.selected.has(stock.ticker);
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td class="company-cell">
+            <strong>${stock.ticker} · ${stock.name}</strong>
+            <span>${stock.industry}</span>
+          </td>
+          <td>
+            <div>${stock.sector}</div>
+            <div class="sector-row">${stock.styles.map((tag) => `<span class="mini-tag">${tag}</span>`).join("")}</div>
+          </td>
+          <td><span class="score ${scoreClass(stock.pe, 18, 28, true)}">${fmtNum(stock.pe, 1)}</span></td>
+          <td><span class="score ${scoreClass(stock.peg, 1.5, 2.2, true)}">${fmtNum(stock.peg, 2)}</span></td>
+          <td><span class="score ${scoreClass(stock.analyst, 2, 2.8, true)}">${fmtNum(stock.analyst, 1)}</span></td>
+          <td><span class="score ${scoreClass(stock.upside, 12, 5)}">${fmtPct(stock.upside)}</span></td>
+          <td><span class="score ${scoreClass(stock.dividendYield, 2.5, 1)}">${fmtNum(stock.dividendYield, 1)}%</span></td>
+          <td><span class="score ${scoreClass(stock.quality, 80, 65)}">${Math.round(stock.quality)}</span></td>
+          <td><span class="score ${scoreClass(stock.volatility, 40, 60, true)}">${Math.round(stock.volatility)}</span></td>
+          <td><span class="score ${scoreClass(stock.fit, 78, 60)}">${stock.fit}</span></td>
+          <td><button class="${selected ? "secondary-btn" : "primary-btn"}" data-ticker="${stock.ticker}">${selected ? "Remove" : "Add"}</button></td>
+        `;
+        els.stocksBody.appendChild(row);
+      });
+
+      els.stocksBody.querySelectorAll("button[data-ticker]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const ticker = button.getAttribute("data-ticker");
+          if (state.selected.has(ticker)) {
+            state.selected.delete(ticker);
+          } else {
+            state.selected.add(ticker);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function selectedStocks() {
+      return universe.map(mergeMetrics).filter((stock) => state.selected.has(stock.ticker)).map((stock) => ({
+        ...stock,
+        styles: stockStyles(stock)
+      }));
+    }
+
+    function renderShortlist() {
+      const picks = selectedStocks();
+      els.metricSelected.textContent = picks.length;
+      els.metricSectors.textContent = new Set(picks.map((item) => item.sector)).size;
+
+      if (!picks.length) {
+        els.shortlistContainer.className = "empty";
+        els.shortlistContainer.textContent = "No stocks selected yet. Add a few names from the table to start comparing.";
+        els.blendSummary.className = "empty";
+        els.blendSummary.textContent = "Your diversification summary will appear here after you add a few stocks.";
+        return;
+      }
+
+      els.shortlistContainer.className = "";
+      els.shortlistContainer.innerHTML = picks.map((stock) => `
+        <div class="shortlist-item">
+          <div class="shortlist-head">
+            <strong>${stock.ticker}</strong>
+            <span class="mini-tag">${stock.sector}</span>
+          </div>
+          <p>${stock.name}</p>
+          <div class="score-line">
+            <span class="mini-tag">P/E ${fmtNum(stock.pe, 1)}</span>
+            <span class="mini-tag">PEG ${fmtNum(stock.peg, 2)}</span>
+            <span class="mini-tag">Upside ${fmtPct(stock.upside)}</span>
+          </div>
+        </div>
+      `).join("");
+
+      const avgYield = picks.reduce((sum, stock) => sum + stock.dividendYield, 0) / picks.length;
+      const avgUpside = picks.reduce((sum, stock) => sum + stock.upside, 0) / picks.length;
+      const avgPe = picks.reduce((sum, stock) => sum + stock.pe, 0) / picks.length;
+      const styles = picks.flatMap((stock) => stock.styles);
+      const styleCounts = summarizeCounts(styles);
+      els.blendSummary.className = "";
+      els.blendSummary.innerHTML = `
+        <div class="commentary-box" style="padding: 0; border: 0; background: transparent;">
+          <div class="score-line">
+            <span class="mini-tag">Avg upside ${fmtPct(avgUpside)}</span>
+            <span class="mini-tag">Avg yield ${fmtNum(avgYield, 1)}%</span>
+            <span class="mini-tag">Avg P/E ${fmtNum(avgPe, 1)}</span>
+          </div>
+          <p>Top style mix: ${styleCounts.slice(0, 3).map(([label, count]) => `${label} (${count})`).join(", ") || "Not enough data yet"}.</p>
+        </div>
+      `;
+    }
+
+    function summarizeCounts(values) {
+      const map = new Map();
+      values.forEach((value) => map.set(value, (map.get(value) || 0) + 1));
+      return [...map.entries()].sort((a, b) => b[1] - a[1]);
+    }
+
+    function renderCommentary() {
+      const picks = selectedStocks();
+      if (picks.length < 2) {
+        els.positiveCommentary.className = "empty";
+        els.positiveCommentary.textContent = "Add at least two stocks to see how your choices may complement each other.";
+        els.criticalCommentary.className = "empty";
+        els.criticalCommentary.textContent = "Concentration warnings and overlap checks will appear here.";
+        return;
+      }
+
+      const filters = currentFilters();
+      const sectorCounts = summarizeCounts(picks.map((stock) => stock.sector));
+      const industryCounts = summarizeCounts(picks.map((stock) => stock.industry));
+      const styles = summarizeCounts(picks.flatMap((stock) => stock.styles));
+      const avgYield = picks.reduce((sum, stock) => sum + stock.dividendYield, 0) / picks.length;
+      const avgUpside = picks.reduce((sum, stock) => sum + stock.upside, 0) / picks.length;
+      const avgVolatility = picks.reduce((sum, stock) => sum + stock.volatility, 0) / picks.length;
+      const avgPe = picks.reduce((sum, stock) => sum + stock.pe, 0) / picks.length;
+      const positives = [];
+      const cautions = [];
+
+      if (sectorCounts.length >= 3) {
+        positives.push(`Your shortlist reaches across ${sectorCounts.length} sectors, which usually gives you a healthier mix than piling into one corner of the market.`);
+      } else {
+        cautions.push(`Only ${sectorCounts.length} sectors are represented right now, so the shortlist may be more fragile if one area of the market struggles.`);
+      }
+
+      if (styles.some(([style]) => style === "growth") && styles.some(([style]) => style === "income")) {
+        positives.push("You have both growth-oriented names and income-oriented names, which can create a more balanced return profile.");
+      }
+
+      if (styles.some(([style]) => style === "steady") && styles.some(([style]) => style === "growth")) {
+        positives.push("There is a useful mix of steadier businesses and higher-upside businesses, so not every pick is trying to do the same job.");
+      }
+
+      if (avgYield >= 1.8) {
+        positives.push(`The group has an average dividend yield of ${fmtNum(avgYield, 1)}%, which adds some cash return while you wait.`);
+      }
+
+      if (avgUpside >= 8) {
+        positives.push(`Average price target upside is ${fmtPct(avgUpside)}, so the shortlist still keeps an eye on forward return potential.`);
+      }
+
+      const topSector = sectorCounts[0];
+      const topSectorShare = topSector ? (topSector[1] / picks.length) * 100 : 0;
+      if (topSectorShare >= filters.sectorBalanceWarn) {
+        cautions.push(`${Math.round(topSectorShare)}% of your shortlist sits in ${topSector[0]}. That is a sign of sector concentration, even if the companies look different on the surface.`);
+      }
+
+      const repeatedIndustry = industryCounts.find(([, count]) => count >= 2);
+      if (repeatedIndustry) {
+        cautions.push(`You own at least ${repeatedIndustry[1]} companies in ${repeatedIndustry[0]}. That can create duplicate exposure if the same business trend hurts all of them together.`);
+      }
+
+      const shareClasses = [
+        ["GOOGL", "GOOG"],
+        ["FOXA", "FOX"],
+        ["NWSA", "NWS"]
+      ];
+      shareClasses.forEach(([left, right]) => {
+        if (state.selected.has(left) && state.selected.has(right)) {
+          cautions.push(`${left} and ${right} are two share classes of the same parent company, so they do not really diversify each other.`);
+        }
+      });
+
+      if (avgPe >= 30 && avgVolatility >= 60) {
+        cautions.push(`The group leans toward higher valuation and higher volatility at the same time. That can work, but it usually needs a stronger stomach during drawdowns.`);
+      }
+
+      if (avgYield < 0.8 && !styles.some(([style]) => style === "income")) {
+        cautions.push("Almost none of the shortlist is doing the income job. If you care about dividends, you may want at least one steadier payer.");
+      }
+
+      if (!positives.length) {
+        positives.push("Your shortlist is still forming. A stronger blend usually includes names that play different roles, such as one steady cash generator and one faster grower.");
+      }
+
+      if (!cautions.length) {
+        cautions.push("No major overlap warnings stand out right now. Keep checking whether each stock adds a genuinely different role to the shortlist.");
+      }
+
+      els.positiveCommentary.className = "";
+      els.positiveCommentary.innerHTML = `<ul>${positives.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+      els.criticalCommentary.className = "";
+      els.criticalCommentary.innerHTML = `<ul>${cautions.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+    }
+
+    function populateSectors() {
+      const sectors = ["All sectors", ...new Set(universe.map((stock) => stock.sector))].sort((a, b) => {
+        if (a === "All sectors") return -1;
+        if (b === "All sectors") return 1;
+        return a.localeCompare(b);
+      });
+      els.sectorSelect.innerHTML = sectors.map((sector) => `<option value="${sector}">${sector}</option>`).join("");
+      els.sectorColumnFilter.innerHTML = sectors.map((sector) => `<option value="${sector}">${sector}</option>`).join("");
+    }
+
+    function renderPersonaCards() {
+      els.personaGrid.innerHTML = personaPresets.map((preset) => `
+        <button class="persona-option ${preset.id === state.activePreset ? "active" : ""}" data-preset="${preset.id}">
+          <h3>${preset.title}</h3>
+          <p>${preset.text}</p>
+        </button>
+      `).join("");
+
+      els.personaGrid.querySelectorAll("[data-preset]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const preset = personaPresets.find((item) => item.id === button.getAttribute("data-preset"));
+          state.activePreset = preset.id;
+          applyPreset(preset.settings);
+          renderPersonaCards();
+          renderAll();
+        });
+      });
+    }
+
+    function applyPreset(settings) {
+      els.maxPeRange.value = settings.maxPe;
+      els.maxPegRange.value = settings.maxPeg;
+      els.minUpsideRange.value = settings.minUpside;
+      els.minYieldRange.value = settings.minYield;
+      els.maxAnalystRange.value = settings.maxAnalyst;
+      els.minQualityRange.value = settings.minQuality;
+      els.maxVolatilityRange.value = settings.maxVolatility;
+      updateOutputs();
+    }
+
+    function updateOutputs() {
+      els.maxPeOut.textContent = `${els.maxPeRange.value}x`;
+      els.maxPegOut.textContent = `${Number(els.maxPegRange.value).toFixed(1)}`;
+      els.minUpsideOut.textContent = `${els.minUpsideRange.value}%`;
+      els.minYieldOut.textContent = `${Number(els.minYieldRange.value).toFixed(1)}%`;
+      els.maxAnalystOut.textContent = `${Number(els.maxAnalystRange.value).toFixed(1)} or better`;
+      els.minQualityOut.textContent = `${els.minQualityRange.value}+`;
+      els.maxVolatilityOut.textContent = `${els.maxVolatilityRange.value} or lower`;
+      els.sectorBalanceOut.textContent = `${els.sectorBalanceRange.value}%`;
+    }
+
+    function renderAll() {
+      updateOutputs();
+      updateSortIndicators();
+      renderTable();
+      renderShortlist();
+      renderCommentary();
+      els.metricUniverse.textContent = universe.length;
+    }
+
+    function resetFilters() {
+      state.activePreset = "balanced";
+      state.tableSort = { column: "fit", direction: "desc" };
+      els.searchInput.value = "";
+      els.sectorSelect.value = "All sectors";
+      els.stockColumnFilter.value = "";
+      els.sectorColumnFilter.value = "All sectors";
+      els.peColumnFilter.value = "";
+      els.pegColumnFilter.value = "";
+      els.analystColumnFilter.value = "";
+      els.upsideColumnFilter.value = "";
+      els.yieldColumnFilter.value = "";
+      els.qualityColumnFilter.value = "";
+      els.volatilityColumnFilter.value = "";
+      els.fitColumnFilter.value = "";
+      els.sortSelect.value = "fit";
+      els.maxRowsInput.value = "40";
+      els.sectorBalanceRange.value = "40";
+      applyPreset(personaPresets[0].settings);
+      renderPersonaCards();
+      renderAll();
+    }
+
+    function parseCsvMetrics(text) {
+      const lines = text.trim().split(/\r?\n/).filter(Boolean);
+      if (!lines.length) return { updates: {}, count: 0 };
+      const headers = lines[0].split(",").map((value) => value.trim());
+      const rows = lines.slice(1);
+      const updates = {};
+      rows.forEach((row) => {
+        const cells = row.split(",").map((value) => value.trim());
+        const entry = {};
+        headers.forEach((header, index) => {
+          entry[header] = cells[index];
+        });
+        const ticker = entry.ticker;
+        if (!ticker) return;
+        const price = Number(entry.price);
+        const pe = Number(entry.pe);
+        const peg = Number(entry.peg);
+        const analyst = Number(entry.analyst);
+        const targetPrice = Number(entry.targetPrice);
+        const dividendYield = Number(entry.dividendYield);
+        const quality = Number(entry.quality);
+        const volatility = Number(entry.volatility);
+        const merged = {};
+        if (!Number.isNaN(price)) merged.price = price;
+        if (!Number.isNaN(pe)) merged.pe = pe;
+        if (!Number.isNaN(peg)) merged.peg = peg;
+        if (!Number.isNaN(analyst)) merged.analyst = analyst;
+        if (!Number.isNaN(targetPrice)) merged.targetPrice = targetPrice;
+        if (!Number.isNaN(dividendYield)) merged.dividendYield = dividendYield;
+        if (!Number.isNaN(quality)) merged.quality = quality;
+        if (!Number.isNaN(volatility)) merged.volatility = volatility;
+        if (merged.price && merged.targetPrice) {
+          merged.upside = ((merged.targetPrice - merged.price) / merged.price) * 100;
+        }
+        updates[ticker.toUpperCase()] = merged;
+      });
+      return { updates, count: Object.keys(updates).length };
+    }
+
+    function getVisibleTickers(limitOverride) {
+      const { visible } = getFilteredStocks();
+      const limit = limitOverride || Number(els.liveLimitInput.value);
+      return visible.slice(0, limit).map((stock) => stock.ticker);
+    }
+
+    function getSelectedTickers(limitOverride) {
+      const limit = limitOverride || Number(els.liveLimitInput.value);
+      return [...state.selected].slice(0, limit);
+    }
+
+    function getManualTickers(limitOverride) {
+      const limit = limitOverride || Number(els.liveLimitInput.value);
+      return els.manualTickersInput.value
+        .split(/[\s,]+/)
+        .map((value) => value.trim().toUpperCase())
+        .filter(Boolean)
+        .slice(0, limit);
+    }
+
+    function getTickersForLiveLoad() {
+      switch (els.liveScopeSelect.value) {
+        case "visible":
+          return getVisibleTickers();
+        case "manual":
+          return getManualTickers();
+        case "selected":
+        default:
+          return getSelectedTickers();
+      }
+    }
+
+    function getApiKey() {
+      return els.apiKeyInput.value.trim();
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return response.json();
+    }
+
+    function deriveAnalystScore(grades) {
+      if (!grades) return null;
+      const strongBuy = pickNumber(grades, ["strongBuy", "strong_buy"]);
+      const buy = pickNumber(grades, ["buy"]);
+      const hold = pickNumber(grades, ["hold"]);
+      const sell = pickNumber(grades, ["sell"]);
+      const strongSell = pickNumber(grades, ["strongSell", "strong_sell"]);
+      const total = [strongBuy, buy, hold, sell, strongSell].reduce((sum, value) => sum + (value || 0), 0);
+      if (total > 0) {
+        return ((strongBuy || 0) * 1 + (buy || 0) * 2 + (hold || 0) * 3 + (sell || 0) * 4 + (strongSell || 0) * 5) / total;
+      }
+      return pickNumber(grades, ["consensusScore", "ratingScore", "score"]);
+    }
+
+    function deriveQualityScore(ratings) {
+      if (!ratings) return null;
+      const raw = pickNumber(ratings, ["overallScore", "ratingScore", "score", "overallRatingScore", "rating"]);
+      if (raw === null) return null;
+      if (raw <= 5) return clampRound(raw * 20, 0, 100);
+      if (raw <= 10) return clampRound(raw * 10, 0, 100);
+      return clampRound(raw, 0, 100);
+    }
+
+    async function fetchFmpTickerData(ticker, apiKey) {
+      const base = "https://financialmodelingprep.com/stable";
+      const urls = {
+        quote: `${base}/quote?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`,
+        ratios: `${base}/ratios-ttm?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`,
+        targets: `${base}/price-target-consensus?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`,
+        grades: `${base}/grades-consensus?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`,
+        ratings: `${base}/ratings-snapshot?symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(apiKey)}`
+      };
+
+      const [quoteRes, ratiosRes, targetsRes, gradesRes, ratingsRes] = await Promise.allSettled([
+        fetchJson(urls.quote),
+        fetchJson(urls.ratios),
+        fetchJson(urls.targets),
+        fetchJson(urls.grades),
+        fetchJson(urls.ratings)
+      ]);
+
+      const quote = quoteRes.status === "fulfilled" ? firstItem(quoteRes.value) : null;
+      const ratios = ratiosRes.status === "fulfilled" ? firstItem(ratiosRes.value) : null;
+      const targets = targetsRes.status === "fulfilled" ? firstItem(targetsRes.value) : null;
+      const grades = gradesRes.status === "fulfilled" ? firstItem(gradesRes.value) : null;
+      const ratings = ratingsRes.status === "fulfilled" ? firstItem(ratingsRes.value) : null;
+
+      const metrics = {};
+      const price = pickNumber(quote, ["price", "lastSalePrice", "previousClose"]);
+      const pe = pickNumber(ratios, ["priceToEarningsRatioTTM", "peRatioTTM", "priceEarningsRatioTTM", "priceToEarningsRatio"]);
+      const peg = pickNumber(ratios, ["pegRatioTTM", "priceEarningsToGrowthRatioTTM", "pegRatio"]);
+      const dividendYield = pickNumber(ratios, ["dividendYielTTM", "dividendYieldTTM", "dividendYieldPercentageTTM", "dividendYield"]);
+      const targetPrice = pickNumber(targets, ["consensusPriceTarget", "targetConsensus", "priceTargetConsensus", "priceTarget"]);
+      const analyst = deriveAnalystScore(grades);
+      const quality = deriveQualityScore(ratings);
+
+      if (price !== null) metrics.price = price;
+      if (pe !== null) metrics.pe = pe;
+      if (peg !== null) metrics.peg = peg;
+      if (dividendYield !== null) metrics.dividendYield = dividendYield > 1 ? dividendYield : dividendYield * 100;
+      if (targetPrice !== null) metrics.targetPrice = targetPrice;
+      if (price !== null && targetPrice !== null && price !== 0) {
+        metrics.upside = ((targetPrice - price) / price) * 100;
+      }
+      if (analyst !== null) metrics.analyst = analyst;
+      if (quality !== null) metrics.quality = quality;
+
+      return {
+        ticker,
+        metrics,
+        succeeded: Object.keys(metrics).length > 0,
+        partialFailures: [quoteRes, ratiosRes, targetsRes, gradesRes, ratingsRes].filter((item) => item.status === "rejected").length
+      };
+    }
+
+    async function loadLiveData() {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        els.liveDataStatus.textContent = "Add an API key first, then try loading live data.";
+        return;
+      }
+
+      const tickers = getTickersForLiveLoad();
+      if (!tickers.length) {
+        els.liveDataStatus.textContent = "No tickers were selected for live refresh. Try shortlist, visible rows, or a manual list.";
+        return;
+      }
+
+      localStorage.setItem("stock_app_provider", els.providerSelect.value);
+      localStorage.setItem("stock_app_api_key", apiKey);
+
+      els.loadLiveDataBtn.disabled = true;
+      els.liveDataStatus.textContent = `Loading live data for ${tickers.length} ticker${tickers.length === 1 ? "" : "s"}...`;
+
+      try {
+        const results = [];
+        for (const ticker of tickers) {
+          results.push(await fetchFmpTickerData(ticker, apiKey));
+        }
+
+        let loaded = 0;
+        let partial = 0;
+        results.forEach((result) => {
+          if (result.succeeded) {
+            state.liveMetrics[result.ticker] = {
+              ...(state.liveMetrics[result.ticker] || {}),
+              ...result.metrics
+            };
+            loaded += 1;
+            if (result.partialFailures) partial += 1;
+          }
+        });
+
+        if (!loaded) {
+          els.liveDataStatus.textContent = "The API calls returned no usable live fields. Check the API key, plan limits, or browser CORS behavior.";
+        } else {
+          els.liveDataStatus.textContent = `Loaded live data for ${loaded} ticker${loaded === 1 ? "" : "s"}${partial ? `, with partial gaps on ${partial}` : ""}. Missing fields stayed on fallback values.`;
+        }
+        renderAll();
+      } catch (error) {
+        els.liveDataStatus.textContent = `Live data load failed: ${error.message}. The app is still safe to use with fallback values.`;
+      } finally {
+        els.loadLiveDataBtn.disabled = false;
+      }
+    }
+
+    function restoreApiSettings() {
+      const savedProvider = localStorage.getItem("stock_app_provider");
+      const savedKey = localStorage.getItem("stock_app_api_key");
+      if (savedProvider) els.providerSelect.value = savedProvider;
+      if (savedKey) els.apiKeyInput.value = savedKey;
+    }
+
+    function bindEvents() {
+      [
+        els.searchInput,
+        els.sectorSelect,
+        els.sortSelect,
+        els.maxRowsInput,
+        els.maxPeRange,
+        els.maxPegRange,
+        els.minUpsideRange,
+        els.minYieldRange,
+        els.maxAnalystRange,
+        els.minQualityRange,
+        els.maxVolatilityRange,
+        els.sectorBalanceRange,
+        els.stockColumnFilter,
+        els.sectorColumnFilter,
+        els.peColumnFilter,
+        els.pegColumnFilter,
+        els.analystColumnFilter,
+        els.upsideColumnFilter,
+        els.yieldColumnFilter,
+        els.qualityColumnFilter,
+        els.volatilityColumnFilter,
+        els.fitColumnFilter
+      ].forEach((control) => control.addEventListener("input", renderAll));
+
+      els.sortSelect.addEventListener("input", () => {
+        state.tableSort = mapDropdownSort(els.sortSelect.value);
+        renderAll();
+      });
+
+      els.showAllBtn.addEventListener("click", resetFilters);
+      document.querySelectorAll("[data-sort-column]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const column = button.getAttribute("data-sort-column");
+          if (state.tableSort.column === column) {
+            state.tableSort.direction = state.tableSort.direction === "asc" ? "desc" : "asc";
+          } else {
+            state.tableSort = {
+              column,
+              direction: ["stock", "sector", "upside", "yield", "quality", "fit"].includes(column) ? "desc" : "asc"
+            };
+          }
+          renderAll();
+        });
+      });
+      els.clearColumnFiltersBtn.addEventListener("click", () => {
+        els.stockColumnFilter.value = "";
+        els.sectorColumnFilter.value = "All sectors";
+        els.peColumnFilter.value = "";
+        els.pegColumnFilter.value = "";
+        els.analystColumnFilter.value = "";
+        els.upsideColumnFilter.value = "";
+        els.yieldColumnFilter.value = "";
+        els.qualityColumnFilter.value = "";
+        els.volatilityColumnFilter.value = "";
+        els.fitColumnFilter.value = "";
+        renderAll();
+      });
+      els.loadLiveDataBtn.addEventListener("click", loadLiveData);
+      els.clearLiveDataBtn.addEventListener("click", () => {
+        state.liveMetrics = {};
+        els.liveDataStatus.textContent = "Live API data cleared. The app is back to the built-in fallback dataset unless CSV overrides are present.";
+        renderAll();
+      });
+
+      els.applyCsvBtn.addEventListener("click", () => {
+        const text = els.csvInput.value.trim();
+        if (!text) {
+          els.csvStatus.textContent = "Paste some CSV rows first, then apply them.";
+          return;
+        }
+        const { updates, count } = parseCsvMetrics(text);
+        state.customMetrics = { ...state.customMetrics, ...updates };
+        els.csvStatus.textContent = count
+          ? `Loaded custom research for ${count} ticker${count === 1 ? "" : "s"}.`
+          : "No valid ticker rows were found in the pasted CSV.";
+        renderAll();
+      });
+
+      els.clearCsvBtn.addEventListener("click", () => {
+        state.customMetrics = {};
+        els.csvInput.value = "";
+        els.csvStatus.textContent = "Custom research cleared. The app is back on built-in starter estimates.";
+        renderAll();
+      });
+    }
+
+    populateSectors();
+    restoreApiSettings();
+    renderPersonaCards();
+    bindEvents();
+    resetFilters();
+  </script>
+</body>
+</html>
