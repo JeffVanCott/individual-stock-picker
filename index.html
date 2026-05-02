@@ -372,6 +372,51 @@
       opacity: 0.7;
     }
 
+    .mobile-stocks {
+      display: none;
+      gap: 12px;
+    }
+
+    .mobile-stock-card {
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .mobile-stock-top {
+      display: grid;
+      gap: 6px;
+    }
+
+    .mobile-stock-top strong {
+      font-size: 1rem;
+    }
+
+    .mobile-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .mobile-metric {
+      border-radius: 12px;
+      padding: 10px;
+      background: rgba(31, 42, 42, 0.04);
+      border: 1px solid rgba(31, 42, 42, 0.08);
+    }
+
+    .mobile-metric span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
     tr:hover td {
       background: rgba(11, 122, 117, 0.04);
     }
@@ -491,6 +536,14 @@
       .card {
         padding: 16px;
         border-radius: 20px;
+      }
+
+      .table-wrap {
+        display: none;
+      }
+
+      .mobile-stocks {
+        display: grid;
       }
 
       .filters-grid,
@@ -721,6 +774,7 @@
               <tbody id="stocksBody"></tbody>
             </table>
           </div>
+          <div id="mobileStocksList" class="mobile-stocks"></div>
           <aside class="shortlist-panel">
             <div class="commentary-box">
               <h3>Your shortlist</h3>
@@ -788,8 +842,8 @@
             <div class="field">
               <label for="liveScopeSelect">What to refresh</label>
               <select id="liveScopeSelect">
+                <option value="visible" selected>Visible table rows</option>
                 <option value="selected">Shortlist only</option>
-                <option value="visible">Visible table rows</option>
                 <option value="manual">Manual ticker list</option>
               </select>
             </div>
@@ -805,11 +859,11 @@
           </div>
           <textarea id="manualTickersInput" placeholder="Optional manual list, like: MSFT, NVDA, JPM"></textarea>
           <div class="actions">
-            <button class="primary-btn" id="loadLiveDataBtn">Load live API data</button>
+            <button class="primary-btn" id="loadLiveDataBtn">Load live data for visible stocks</button>
             <button class="ghost-btn" id="clearLiveDataBtn">Clear live API data</button>
           </div>
           <p class="footer-note" id="liveDataStatus">
-            Live data is not loaded yet. The table is still using the built-in starter dataset.
+            Live data is not loaded yet. By default, the button will refresh the stocks currently visible in the table or mobile card list.
           </p>
           <p class="info-note">
             Live mapping uses FMP quote data for price, ratios-ttm for valuation fields, grades-consensus
@@ -1431,6 +1485,7 @@ ZTS|Zoetis|Health Care|Pharmaceuticals
       sectorBalanceOut: document.getElementById("sectorBalanceOut"),
       showAllBtn: document.getElementById("showAllBtn"),
       stocksBody: document.getElementById("stocksBody"),
+      mobileStocksList: document.getElementById("mobileStocksList"),
       shortlistContainer: document.getElementById("shortlistContainer"),
       blendSummary: document.getElementById("blendSummary"),
       positiveCommentary: document.getElementById("positiveCommentary"),
@@ -1717,11 +1772,21 @@ ZTS|Zoetis|Health Care|Pharmaceuticals
       return "bad";
     }
 
+    function toggleTickerSelection(ticker) {
+      if (state.selected.has(ticker)) {
+        state.selected.delete(ticker);
+      } else {
+        state.selected.add(ticker);
+      }
+      renderAll();
+    }
+
     function renderTable() {
       const { matches, visible } = getFilteredStocks();
       els.resultsTag.textContent = `${matches.length} matches`;
       els.metricFiltered.textContent = matches.length;
       els.stocksBody.innerHTML = "";
+      els.mobileStocksList.innerHTML = "";
 
       if (!visible.length) {
         els.stocksBody.innerHTML = `
@@ -1731,6 +1796,7 @@ ZTS|Zoetis|Health Care|Pharmaceuticals
             </td>
           </tr>
         `;
+        els.mobileStocksList.innerHTML = `<div class="empty">No stocks match the current filters. Try relaxing one or two sliders.</div>`;
         return;
       }
 
@@ -1757,17 +1823,39 @@ ZTS|Zoetis|Health Care|Pharmaceuticals
           <td><button class="${selected ? "secondary-btn" : "primary-btn"}" data-ticker="${stock.ticker}">${selected ? "Remove" : "Add"}</button></td>
         `;
         els.stocksBody.appendChild(row);
+
+        const card = document.createElement("div");
+        card.className = "mobile-stock-card";
+        card.innerHTML = `
+          <div class="mobile-stock-top">
+            <strong>${stock.ticker} · ${stock.name}</strong>
+            <p>${stock.sector} · ${stock.industry}</p>
+            <div class="sector-row">${stock.styles.map((tag) => `<span class="mini-tag">${tag}</span>`).join("")}</div>
+          </div>
+          <div class="mobile-metrics">
+            <div class="mobile-metric"><span>P/E</span><strong class="score ${scoreClass(stock.pe, 18, 28, true)}">${fmtNum(stock.pe, 1)}</strong></div>
+            <div class="mobile-metric"><span>PEG</span><strong class="score ${scoreClass(stock.peg, 1.5, 2.2, true)}">${fmtNum(stock.peg, 2)}</strong></div>
+            <div class="mobile-metric"><span>Analyst</span><strong class="score ${scoreClass(stock.analyst, 2, 2.8, true)}">${fmtNum(stock.analyst, 1)}</strong></div>
+            <div class="mobile-metric"><span>Upside</span><strong class="score ${scoreClass(stock.upside, 12, 5)}">${fmtPct(stock.upside)}</strong></div>
+            <div class="mobile-metric"><span>Yield</span><strong class="score ${scoreClass(stock.dividendYield, 2.5, 1)}">${fmtNum(stock.dividendYield, 1)}%</strong></div>
+            <div class="mobile-metric"><span>Quality</span><strong class="score ${scoreClass(stock.quality, 80, 65)}">${Math.round(stock.quality)}</strong></div>
+            <div class="mobile-metric"><span>Volatility</span><strong class="score ${scoreClass(stock.volatility, 40, 60, true)}">${Math.round(stock.volatility)}</strong></div>
+            <div class="mobile-metric"><span>Fit</span><strong class="score ${scoreClass(stock.fit, 78, 60)}">${stock.fit}</strong></div>
+          </div>
+          <button class="${selected ? "secondary-btn" : "primary-btn"}" data-mobile-ticker="${stock.ticker}">${selected ? "Remove from shortlist" : "Add to shortlist"}</button>
+        `;
+        els.mobileStocksList.appendChild(card);
       });
 
       els.stocksBody.querySelectorAll("button[data-ticker]").forEach((button) => {
         button.addEventListener("click", () => {
-          const ticker = button.getAttribute("data-ticker");
-          if (state.selected.has(ticker)) {
-            state.selected.delete(ticker);
-          } else {
-            state.selected.add(ticker);
-          }
-          renderAll();
+          toggleTickerSelection(button.getAttribute("data-ticker"));
+        });
+      });
+
+      els.mobileStocksList.querySelectorAll("button[data-mobile-ticker]").forEach((button) => {
+        button.addEventListener("click", () => {
+          toggleTickerSelection(button.getAttribute("data-mobile-ticker"));
         });
       });
     }
